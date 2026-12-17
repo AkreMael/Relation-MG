@@ -1,0 +1,12 @@
+{
+  "name": "relation-mg-functions",
+  "description": "Cloud Functions for RELATION MG real-time FCM push notifications",
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.1",
+    "firebase-functions": "^6.0.1"
+  }
+}

@@ -1,0 +1,1210 @@
+<resources>
+    <string name="app_name">Relation MG</string>
+
+    <!-- Écran de connexion simple & Google -->
+    <string name="login_header_la">FILANT</string>
+    <string name="login_header_team">225</string>
+    <string name="login_header_de">RELATION</string>
+    <string name="login_header_babi">MG</string>
+    <string name="login_title">Connexion</string>
+    <string name="login_presentation_text">Plateforme de mise en relation. Mettez-vous en ligne en soumettant vos coordonnées pour être visible partout en Côte d\'Ivoire. Connectez-vous et profitez de cette offre pour gagner en visibilité, être reconnu et permettre aux gens de vous demander vos services rapidement. RELATION MG, l\'équipe qui vous rapproche de vos clients.</string>
+    <string name="login_placeholder_nom">Nom et prénom</string>
+    <string name="login_placeholder_ville">Ville</string>
+    <string name="login_placeholder_whatsapp">Contact WhatsApp</string>
+    <string name="login_consent_checkbox">J\'accepte les conditions de mise en relation et de rendre mes coordonnées visibles aux clients sur RELATION MG.</string>
+    <string name="login_err_consent">Veuillez cocher la case obligatoire avant de vous connecter.</string>
+    <string name="login_btn_connect">Se connecter</string>
+    <string name="login_err_fill_required">Veuillez renseigner votre nom, prénom, ville et numéro de téléphone valide.</string>
+    <string name="login_err_phone_required">Veuillez saisir un numéro de téléphone valide (8 chiffres minimum).</string>
+    <string name="login_err_unbound_complete">Ce compte Gmail n\'est pas encore associé. Renseignez votre nom, votre ville et votre numéro de téléphone pour finaliser votre association.</string>
+    <string name="cd_relation_mg_logo">Logo RELATION MG</string>
+    <string name="cd_splash_logo_relation_mg">Logo RELATION MG</string>
+    <string name="cd_splash_logo_filant225">Logo FILANT225</string>
+    <string name="splash_loading_label">Chargement</string>
+
+    <!-- Association Gmail et numéro de téléphone -->
+    <string name="binding_confirm_title">Association de votre compte</string>
+    <string name="binding_confirm_message">Votre compte Gmail sera associé à votre nom, votre ville et votre numéro de téléphone. Cette association permettra de sécuriser votre compte et de faciliter vos prochaines connexions.</string>
+    <string name="binding_confirm_cta">Confirmer</string>
+    <string name="binding_cancel_cta">Annuler</string>
+    <string name="binding_err_gmail_taken">Ce compte Gmail est déjà associé à un autre numéro de téléphone. Veuillez utiliser votre compte habituel.</string>
+    <string name="binding_err_phone_taken">Ce numéro de téléphone est déjà associé à un autre compte Gmail. Veuillez utiliser le compte Gmail associé à ce numéro.</string>
+    <string name="binding_err_no_email">Impossible de récupérer l\'adresse Gmail depuis votre compte Google.</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Messages Relation MG</string>
+    <string name="notif_channel_desc">Notifications sonores pour les nouvelles demandes et messages reçus</string>
+    <string name="notif_new_message_format">Nouveau message de %1$s : %2$s</string>
+    <string name="notif_default_sender">Nouveau message</string>
+    <string name="notif_default_preview">Vous avez reçu un nouveau message.</string>
+    <string name="notif_perm_title">Autoriser les notifications</string>
+    <string name="notif_perm_message">Activez les notifications avec sonnerie pour être averti immédiatement en haut de votre écran lorsqu\'un client ou un prestataire vous envoie un message, même si l\'application est fermée ou en arrière-plan.</string>
+    <string name="notif_perm_allow">Autoriser</string>
+    <string name="notif_perm_later">Plus tard</string>
+    <string name="notif_perm_enabled_toast">Notifications sonores activées.</string>
+    <string name="notif_perm_denied_toast">Notifications désactivées. Vous pourrez les activer dans les paramètres.</string>
+    <string name="notif_settings_title">Notifications bloquées</string>
+    <string name="notif_settings_message">Les notifications sont actuellement désactivées sur votre téléphone. Ouvrez les paramètres de l\'application pour activer les alertes et la sonnerie des nouveaux messages.</string>
+    <string name="notif_settings_open">Ouvrir les paramètres</string>
+
+    <!-- Authentification Google -->
+    <string name="auth_subtitle">Connectez-vous avec votre compte Google pour publier votre activité et discuter en temps réel.</string>
+    <string name="auth_btn_google">Se connecter avec Google</string>
+    <string name="auth_sign_out">Se déconnecter</string>
+    <string name="auth_sign_out_confirm_message">Êtes-vous sûr de vouloir vous déconnecter ?</string>
+    <string name="auth_sign_out_cancel">ANNULER</string>
+    <string name="auth_sign_out_confirm_cta">SE DÉCONNECTER</string>
+    <string name="auth_sign_out_loading">Déconnexion en cours…</string>
+    <string name="auth_error_cancelled">Connexion annulée. Veuillez sélectionner un compte Google pour continuer.</string>
+
+    <!-- Profil (panneau latéral gauche) -->
+    <string name="cd_open_profile">Ouvrir le profil</string>
+    <string name="cd_profile_selfie">Photo de profil</string>
+    <string name="profile_drawer_title">Mon profil</string>
+    <string name="profile_take_selfie">Prendre un selfie</string>
+    <string name="profile_retake_selfie">Modifier le selfie (caméra)</string>
+    <string name="profile_selfie_camera_only">Photo par selfie caméra uniquement</string>
+    <string name="profile_selfie_saved">Selfie enregistré avec succès !</string>
+    <string name="profile_camera_permission_denied">L\'autorisation de la caméra est requise pour prendre un selfie.</string>
+    <string name="profile_label_ville">Ville</string>
+    <string name="profile_label_phone">Numéro de téléphone</string>
+    <string name="profile_label_gmail">Compte Gmail relié</string>
+    <string name="profile_not_provided">Non renseigné</string>
+
+    <!-- Code de sécurité -->
+    <string name="pin_btn_activate">Activer le code de sécurité</string>
+    <string name="pin_status_enabled">Code de sécurité activé</string>
+    <string name="pin_btn_change">Modifier</string>
+    <string name="pin_btn_disable">Désactiver</string>
+    <string name="pin_dialog_title">Code de sécurité à 4 chiffres</string>
+    <string name="pin_dialog_step1">Saisissez un code à 4 chiffres</string>
+    <string name="pin_dialog_step2">Confirmez le code en le saisissant une seconde fois</string>
+    <string name="pin_dialog_label_code">Code à 4 chiffres</string>
+    <string name="pin_dialog_label_confirm">Confirmer le code</string>
+    <string name="pin_dialog_save">Activer</string>
+    <string name="pin_dialog_cancel">Annuler</string>
+    <string name="pin_err_length">Veuillez saisir exactement 4 chiffres.</string>
+    <string name="pin_err_mismatch">Les deux codes ne correspondent pas.</string>
+    <string name="pin_saved_toast">Code de sécurité activé avec succès.</string>
+    <string name="pin_disabled_toast">Code de sécurité désactivé.</string>
+    <string name="pin_lock_title">Code de sécurité requis</string>
+    <string name="pin_lock_subtitle">Saisissez votre code à 4 chiffres pour ouvrir RELATION MG.</string>
+    <string name="pin_lock_unlock">Déverrouiller</string>
+    <string name="pin_lock_wrong">Code de sécurité incorrect. Réessayez.</string>
+    <string name="pin_disable_title">Désactiver le code de sécurité</string>
+    <string name="pin_disable_subtitle">Saisissez votre code actuel à 4 chiffres pour le désactiver.</string>
+    <string name="pin_change_dialog_title">Modifier le code de sécurité</string>
+    <string name="pin_change_old_step">Saisissez d\'abord votre ancien code à 4 chiffres.</string>
+    <string name="pin_change_label_old">Ancien code à 4 chiffres</string>
+    <string name="pin_change_new_step">Saisissez votre nouveau code à 4 chiffres.</string>
+    <string name="pin_change_label_new">Nouveau code à 4 chiffres</string>
+    <string name="pin_change_confirm_step">Confirmez votre nouveau code en le saisissant une seconde fois.</string>
+    <string name="pin_change_label_confirm">Confirmer le nouveau code</string>
+    <string name="pin_change_save">Enregistrer</string>
+    <string name="pin_change_wrong_old">Ancien code incorrect. Réessayez.</string>
+    <string name="pin_changed_toast">Code de sécurité modifié avec succès.</string>
+
+    <!-- Vérification d'identité -->
+    <string name="id_btn_profile">Vérification d\'identité</string>
+    <string name="id_status_verified">VALIDÉ</string>
+    <string name="id_status_rejected">REFUSÉ</string>
+    <string name="id_status_pending">Non vérifiée</string>
+    <string name="id_screen_title">VÉRIFICATION DE VOTRE IDENTITÉ</string>
+    <string name="id_screen_intro">Veuillez intégrer votre pièce d’identité pour plus de sécurité et pour permettre aux clients de mieux vous connaître et de vous identifier lorsqu’ils souhaitent faire appel à vos services.</string>
+    <string name="id_doc_select_prompt">Veuillez sélectionner un seul document que vous possédez :</string>
+    <string name="id_doc_cni">Pièce d\'identité (CNI)</string>
+    <string name="id_doc_nationalite">Nationalité ivoirienne (justificatif de nationalité, si disponible)</string>
+    <string name="id_doc_permis">Permis de conduire (pour les personnes qui en possèdent)</string>
+    <string name="id_doc_extrait">Extrait de naissance (si disponible)</string>
+    <string name="id_frame_recto_label">Ajouter le RECTO de la pièce</string>
+    <string name="id_frame_verso_label">Ajouter le VERSO de la pièce</string>
+    <string name="id_frame_added">Photo ajoutée · Appuyer pour modifier</string>
+    <string name="id_source_dialog_title">Ajouter une photo</string>
+    <string name="id_source_camera">Prendre une photo (Caméra)</string>
+    <string name="id_source_gallery">Choisir une image (Galerie)</string>
+    <string name="id_info_title">Informations importantes</string>
+    <string name="id_info_p1">Une fois votre profil mis en ligne, vous pourrez être visible auprès des utilisateurs de RELATION MG pendant une durée de 30 ans, selon les conditions de votre inscription.</string>
+    <string name="id_info_p2">RELATION MG facilite la mise en relation entre les prestataires et les clients. Notre plateforme vous permet de présenter vos compétences, vos services et vos équipements afin d’être contacté par des personnes intéressées.</string>
+    <string name="id_info_p3">Attention : RELATION MG intervient uniquement comme intermédiaire de mise en relation. La plateforme n’est pas responsable des négociations, des accords, des contrats, des paiements ou des engagements conclus directement entre les utilisateurs et les clients.</string>
+    <string name="id_info_p4">Les possibilités de contact dépendent notamment de votre localisation, de la distance et des besoins des clients.</string>
+    <string name="id_terms_title">Acceptation des conditions</string>
+    <string name="id_terms_checkbox">Oui, j\'accepte les conditions d\'utilisation et de mise en relation de RELATION MG.</string>
+    <string name="id_terms_confirm_note">En cochant cette case, je confirme avoir compris les informations ci-dessus et j’accepte les conditions de RELATION MG.</string>
+    <string name="id_submit_cta">Enregistrer ma vérification</string>
+    <string name="id_err_select_doc">Veuillez sélectionner un type de document.</string>
+    <string name="id_err_missing_photos">Veuillez ajouter la photo recto et la photo verso de votre pièce.</string>
+    <string name="id_err_accept_terms">Veuillez accepter les conditions d\'utilisation de RELATION MG.</string>
+    <string name="id_saved_toast">Votre pièce d\'identité a été enregistrée avec succès.</string>
+    <string name="id_pending_processing_message">Votre fichier est en cours de traitement. Veuillez patienter.</string>
+    <string name="id_status_pending_validation">EN ATTENTE DE VALIDATION</string>
+    <string name="id_pending_close">FERMER</string>
+    <string name="cd_id_pending_icon">En attente de validation</string>
+    <string name="id_verified_badge">VALIDÉ</string>
+    <string name="id_verified_message">Votre pièce d\'identité a été validée par l\'administration RELATION MG.</string>
+    <string name="cd_id_verified_icon">Identité validée</string>
+    <string name="id_rejected_banner_title">SOUMISSION REFUSÉE</string>
+    <string name="id_rejected_reason_format">Motif du refus : %1$s</string>
+    <string name="id_rejected_resubmit_hint">Veuillez corriger ou reprendre vos photos recto/verso puis soumettre à nouveau votre pièce d\'identité.</string>
+    <string name="id_resubmit_cta">Soumettre à nouveau mes pièces</string>
+    <string name="id_drawer_refused_status">REFUSÉ · Appuyer pour soumettre à nouveau</string>
+
+    <!-- Page 2 : Aperçu / Prestataires déjà en ligne -->
+    <string name="apercu_title_black">Prestataires</string>
+    <string name="apercu_title_white"> déjà en ligne</string>
+    <string name="apercu_subtitle">Découvrez Tous Les Prestataires en Ligne</string>
+    <string name="apercu_search_placeholder">Rechercher un prestataire, métier, ville…</string>
+    <string name="apercu_show_details">Afficher détails</string>
+    <string name="apercu_empty">Aucun prestataire publié pour le moment.</string>
+    <string name="apercu_empty_search">Aucun prestataire ne correspond à votre recherche.</string>
+    <string name="apercu_your_listing">Votre profil publié</string>
+    <string name="apercu_online_label">En ligne</string>
+    <string name="apercu_offline_label">Hors ligne</string>
+    <string name="apercu_toggle_online">Passer hors ligne</string>
+    <string name="apercu_toggle_offline">Passer en ligne</string>
+    <string name="apercu_request_service">Demander ce service</string>
+    <string name="apercu_offline_notice">Ce profil est actuellement hors ligne. Vous ne pouvez pas démarrer une nouvelle demande, mais vos discussions existantes restent accessibles.</string>
+    <string name="apercu_open_existing_chat">Ouvrir la discussion existante</string>
+    <string name="apercu_detail_close">Fermer</string>
+    <string name="apercu_publish_success">Votre profil a été envoyé et est EN ATTENTE DE VALIDATION par l\'administrateur !</string>
+    <string name="apercu_publish_error">Erreur lors de la publication : %1$s</string>
+    <string name="apercu_publishing">Publication en cours…</string>
+    <string name="apercu_delete_title">Supprimer la publication</string>
+    <string name="apercu_delete_message">Voulez-vous vraiment supprimer définitivement cette publication ? Votre cadre et les données associées seront immédiatement retirés de RELATION MG pour tous les utilisateurs.</string>
+    <string name="apercu_delete_confirm">Supprimer</string>
+    <string name="apercu_delete_cancel">Annuler</string>
+    <string name="apercu_delete_success">Votre publication a été supprimée définitivement.</string>
+    <string name="apercu_delete_error">Erreur lors de la suppression : %1$s</string>
+    <string name="cd_delete_provider">Supprimer cette publication</string>
+    <string name="cd_enlarged_photo">Photo agrandie de %1$s</string>
+    <string name="apercu_photo_close">FERMER</string>
+    <string name="cd_close_photo_preview">Fermer la fenêtre d\'aperçu photo</string>
+    <string name="apercu_photo_counter">%1$d / %2$d</string>
+    <string name="apercu_detail_experience">Expérience</string>
+    <string name="apercu_detail_dispo">Disponibilité</string>
+    <string name="apercu_detail_zone">Zone de travail</string>
+    <string name="apercu_detail_presentation">Présentation</string>
+    <string name="apercu_detail_opportunite">Opportunité recherchée</string>
+
+    <!-- Messagerie & Conversations -->
+    <string name="msg_inbox_button">Messages</string>
+    <string name="msg_inbox_title">Messagerie</string>
+    <string name="msg_inbox_empty">Aucune conversation pour le moment.</string>
+    <string name="msg_empty_chat">Écrivez au prestataire pour demander son service.</string>
+    <string name="msg_input_placeholder">Écrivez votre message…</string>
+    <string name="msg_send">Envoyer</string>
+    <string name="msg_request_title">Demander ce service à %1$s</string>
+    <string name="msg_request_placeholder">Décrivez votre demande…</string>
+    <string name="msg_unread_badge">Nouveau</string>
+    <string name="cd_search">Rechercher</string>
+    <string name="cd_chat_icon">Ouvrir la messagerie</string>
+    <string name="cd_send_message">Envoyer le message</string>
+    <string name="cd_location_pin">Localisation</string>
+
+    <!-- Accessibilité / Descriptions d'images -->
+    <string name="cd_hero_banner">Nouvelle évolution en Côte d\'Ivoire — FILANT225 et RELATION MG</string>
+    <string name="cd_hero_banner_1">Partenariat Filant225 et Relation MG</string>
+    <string name="cd_hero_banner_2">FilanT 225 Travailleurs en partenariat avec Relation MG — L\'Union fait la Force</string>
+    <string name="cd_hero_banner_3">FilanT 225 souhaite la bienvenue sur Relation MG</string>
+    <string name="cd_apercu_banner">Découvrez l\'aperçu de l\'application RELATION MG !</string>
+    <string name="cd_offer_banner">Offre spéciale de mise en ligne : tarif exceptionnel 290 F CFA, offre valable jusqu\'au 3 juin 2027</string>
+    <string name="cd_upload_icon">Choisir des photos depuis la galerie</string>
+    <string name="cd_back">Retour</string>
+    <string name="cd_dropdown_arrow">Ouvrir la liste déroulante</string>
+    <string name="cd_submit_arrow">Continuer vers le tarif</string>
+    <string name="cd_pay_check">Confirmer</string>
+    <string name="cd_wave_logo">Logo Wave</string>
+    <string name="cd_remove_photo_format">Retirer %1$s</string>
+
+    <!-- Page 1 : Accueil - Titre et texte d'annonce -->
+    <string name="title_la">FILANT</string>
+    <string name="title_team">225</string>
+    <string name="title_de">RELATION</string>
+    <string name="title_babi">MG</string>
+    <string name="brand_relation">RELATION</string>
+    <string name="brand_mg">MG</string>
+    <string name="brand_mg_dot">MG.</string>
+    <string name="brand_la_team_de">FILANT</string>
+    <string name="brand_babi">225</string>
+
+    <string name="news_line_1">🔥 BONNE NOUVELLE AVEC FILANT225 !</string>
+    <string name="news_line_2_prefix">Grâce au partenariat entre FILANT225 et RELATION MG, vous bénéficiez d\'une réduction exceptionnelle sur les frais de mise en ligne dans l\'application </string>
+    <string name="news_line_3_prefix">💰 tarif dans l\'application : </string>
+    <string name="news_price_old">410 F CFA</string>
+    <string name="news_line_4">🎉 Reddition des tarifs désigner à</string>
+    <string name="news_line_5_sep"> : </string>
+    <string name="news_price_new">290 F CFA</string>
+    <string name="news_line_6">📢 Comment en profiter ?</string>
+    <string name="news_line_7_prefix">Soumettez vos informations pour une mise en ligne directe de votre activité dans le champ </string>
+    <string name="news_line_7_suffix"> et profitez de ce tarif préférentiel réservé aux membres de FILANT225.</string>
+    <string name="news_line_8_prefix">🤝 Grâce à une partenariat × </string>
+    <string name="news_line_8_flag">🇨🇮</string>
+
+    <!-- Fenêtre Offre Spéciale de mise en ligne -->
+    <string name="offer_modal_title">OFFRE SPÉCIALE DE MISE EN LIGNE !</string>
+    <string name="offer_modal_p1">Grâce au partenariat entre FILANT225 et RELATION MG, vous bénéficiez d’une réduction exceptionnelle sur les frais de mise en ligne.</string>
+    <string name="offer_modal_p2_prefix">Au lieu de </string>
+    <string name="offer_modal_p2_middle">, profitez du tarif réduit de </string>
+    <string name="offer_modal_p2_suffix"> !</string>
+    <string name="offer_modal_p3">Profitez-en avant la fin de l’offre, valable jusqu’au 3 juin 2027.</string>
+    <string name="offer_modal_timer_caption">Jours : Heures : Minutes</string>
+    <string name="offer_modal_expired">OFFRE PROMOTIONNELLE TERMINÉE !</string>
+    <string name="offer_modal_close">FERMER</string>
+
+    <!-- Formulaire : Section 1 -->
+    <string name="section_personal_info">Informations personnelles</string>
+    <string name="required_star">*</string>
+    <string name="emoji_person">👤</string>
+    <string name="emoji_city">🌆</string>
+    <string name="emoji_phone">📞</string>
+    <string name="emoji_note">📝</string>
+    <string name="emoji_fire">🔥</string>
+
+    <string name="placeholder_nom">Nom et prénom</string>
+    <string name="err_nom">Veuillez saisir votre nom et prénom.</string>
+    <string name="placeholder_ville">Commune / Ville</string>
+    <string name="err_ville">Veuillez indiquer votre commune ou ville.</string>
+    <string name="placeholder_whatsapp">Numéro WhatsApp :</string>
+    <string name="err_whatsapp">Veuillez saisir un numéro WhatsApp valide (8 chiffres minimum).</string>
+
+    <string name="worker_choices_prompt_open">Appuyez pour choisir : vous-même ou un proche</string>
+    <string name="worker_choices_prompt_close">Choisissez une option ci-dessous</string>
+    <string name="worker_choice_self">ME METTRE EN LIGNE</string>
+    <string name="worker_choice_self_subtitle">Utilise automatiquement les informations de votre compte (1 seule fois).</string>
+    <string name="worker_choice_relative">METTRE UN PROCHE EN LIGNE</string>
+    <string name="worker_choice_relative_subtitle">Publiez le profil d\'un proche autant de fois que vous le souhaitez.</string>
+    <string name="worker_self_already_online">VOUS ÊTES DÉJÀ EN LIGNE</string>
+    <string name="worker_self_pending_badge">DEMANDE EN ATTENTE DE VALIDATION</string>
+    <string name="worker_self_refused_hint">Demande refusée · Appuyez pour modifier et renvoyer</string>
+    <string name="worker_self_already_online_toast">Vous êtes déjà en ligne. Vous ne pouvez soumettre vos informations personnelles qu\'une seule fois.</string>
+    <string name="worker_self_already_online_dialog_message">Vous avez déjà été mis en ligne.</string>
+    <string name="worker_self_view_online_cta">VOIR MA MISE EN LIGNE</string>
+    <string name="worker_self_pending_toast">Votre mise en ligne personnelle est déjà en cours de validation.</string>
+    <string name="worker_self_locked_notice">Informations du compte verrouillées et non modifiables</string>
+    <string name="worker_relative_section_notice">Renseignez les coordonnées du proche concerné</string>
+    <string name="worker_relative_placeholder_nom">Nom et prénom du proche</string>
+    <string name="worker_relative_placeholder_ville">Commune / Ville du proche</string>
+    <string name="worker_relative_placeholder_whatsapp">Numéro de téléphone du proche</string>
+    <string name="worker_relative_whatsapp_choice_title">Choisissez le numéro pour WhatsApp et appel</string>
+    <string name="worker_relative_whatsapp_my_number">MON NUMÉRO</string>
+    <string name="worker_relative_whatsapp_no_account_number">Aucun numéro enregistré dans votre compte</string>
+    <string name="worker_relative_whatsapp_other_number">NUMÉRO D\'UN PROCHE</string>
+    <string name="worker_relative_whatsapp_prefix_ci">+225</string>
+    <string name="worker_relative_whatsapp_prefix_hint">Indicatif +225 (Côte d\'Ivoire) intégré automatiquement</string>
+    <string name="worker_relative_whatsapp_other_placeholder">Ex. : 0701020304</string>
+    <string name="worker_relative_whatsapp_err_account">Aucun numéro valide n\'est enregistré dans votre compte. Choisissez « NUMÉRO D\'UN PROCHE » pour saisir son numéro.</string>
+    <string name="worker_relative_whatsapp_err_custom">Veuillez saisir le numéro WhatsApp du proche (8 chiffres minimum après +225).</string>
+    <string name="worker_popup_close_cd">Fermer le formulaire</string>
+
+    <!-- Formulaire : Section 2 -->
+    <string name="label_domaine">Votre activité professionnelle</string>
+    <string name="placeholder_domaine">Choisissez votre domaine</string>
+    <string name="err_domaine">Veuillez choisir votre domaine d\'activité.</string>
+
+    <string name="label_metier">Précisez votre métier ou les services que vous proposez :</string>
+    <string name="placeholder_metier">(Exemple : peintre en bâtiment, coiffeuse, DJ, mécanicien, photographe…)</string>
+    <string name="err_metier">Veuillez préciser votre métier ou vos services.</string>
+
+    <string name="label_experience">Combien d’années d’expérience avez-vous ?</string>
+
+    <!-- Formulaire : Section 3 -->
+    <string name="label_dispo">Quelle est votre disponibilité ?</string>
+    <string name="label_zone">Dans quelle zone pouvez-vous travailler ?</string>
+    <string name="zone_other_trigger">Autre zone à préciser</string>
+    <string name="placeholder_zone_autre">Précisez votre zone de travail</string>
+    <string name="err_zone_autre">Veuillez préciser votre zone de travail.</string>
+
+    <!-- Formulaire : Section 4 -->
+    <string name="label_presentation">Présentez brièvement votre savoir-faire ou vos compétences</string>
+    <string name="placeholder_presentation">(Quelques mots pour permettre aux clients de mieux vous connaître.)</string>
+    <string name="err_presentation">Veuillez présenter brièvement votre savoir-faire.</string>
+
+    <string name="label_photos">(3) Photo professionnelle ou photo de vos réalisations</string>
+    <string name="dropzone_title">Choisissez 3 images depuis votre galerie pour les intégrer.</string>
+    <string name="dropzone_note">Limite de taille : 10 Mo par image · 3 images maximum</string>
+    <string name="err_photos">Veuillez ajouter au moins une photo (10 Mo maximum par image).</string>
+
+    <string name="label_opportunite">Quelle opportunité recherchez-vous dans ce groupe</string>
+    <string name="err_opportunite">Veuillez indiquer l\'opportunité que vous recherchez.</string>
+
+    <!-- Bas de page Accueil -->
+    <string name="btn_tarif_text">Tarif de la mise en ligne 290 CAF</string>
+    <string name="btn_tarif_format">Tarif de la mise en ligne : %1$d F CFA</string>
+    <string name="whatsapp_call_option_checkbox">ACTIVER WHATSAPP ET APPEL (+190 F CFA)</string>
+    <string name="cd_contact_message">Envoyer un message</string>
+    <string name="cd_contact_whatsapp">Contacter sur WhatsApp</string>
+    <string name="cd_contact_call">Appeler</string>
+    <string name="messaging_swipe_open">OUVRIR</string>
+    <string name="messaging_swipe_hide">MASQUER</string>
+    <string name="prof_study_message_title">Contacter %1$s</string>
+    <string name="prof_study_message_placeholder">Écrivez votre message concernant ce profil…</string>
+    <string name="partner_pub_message_placeholder">Écrivez votre message concernant cette publication…</string>
+
+    <!-- Messages Toast -->
+    <string name="toast_fill_required">Veuillez remplir tous les champs obligatoires.</string>
+    <string name="toast_not_image_format">« %1$s » n’est pas une image.</string>
+    <string name="toast_too_large_format">« %1$s » dépasse 10 Mo.</string>
+    <string name="toast_max_photos">3 images maximum.</string>
+    <string name="toast_no_browser">Aucun navigateur disponible pour ouvrir Wave.</string>
+
+    <!-- Page 2 & 3 : Bouton retour -->
+    <string name="btn_back">Retour</string>
+
+    <!-- Page 3 : Paiement -->
+    <string name="pay_title">Paiement de la mise en ligne</string>
+    <string name="pay_subtitle">Vérifiez vos informations, puis choisissez votre mode de paiement.</string>
+    <string name="pay_badge">TARIF EXCEPTIONNEL · FILANT225</string>
+    <string name="pay_amount_number">290</string>
+    <string name="pay_amount_currency">F CFA</string>
+    <string name="pay_confirm_cta">PAYER DIRECTEMENT</string>
+    <string name="pay_direct_cta">PAYER DIRECTEMENT</string>
+    <string name="pay_wallet_cta">PAYER AVEC MON PORTEFEUILLE</string>
+    <string name="pay_wallet_processing">Débit et validation en cours…</string>
+    <string name="pay_wallet_balance_hint_format">Solde disponible (%1$s) : %2$d F CFA</string>
+    <string name="pay_wallet_no_balance_hint">Solde portefeuille : 0 F CFA</string>
+    <string name="pay_wallet_insufficient_title">Solde insuffisant</string>
+    <string name="pay_wallet_insufficient_message">SOLDE INSUFFISANT ! Souhaitez-vous effectuer un paiement direct pour valider votre publication ?</string>
+    <string name="pay_wallet_cancel_cta">ANNULER</string>
+    <string name="pay_secure_note">Vous serez redirigé vers Wave pour régler 290 F CFA.</string>
+
+    <!-- Libellés du récapitulatif -->
+    <string name="recap_nom">Nom et prénom</string>
+    <string name="recap_ville">Commune / Ville</string>
+    <string name="recap_whatsapp">WhatsApp</string>
+    <string name="recap_domaine">Domaine</string>
+    <string name="recap_metier">Métier / services</string>
+    <string name="recap_experience">Expérience</string>
+    <string name="recap_dispo">Disponibilité</string>
+    <string name="recap_zone">Zone de travail</string>
+    <string name="recap_zone_autre_prefix">Autre : %1$s</string>
+    <string name="recap_photos">Photos</string>
+    <string name="recap_photos_singular">%1$d image</string>
+    <string name="recap_photos_plural">%1$d images</string>
+
+    <!-- URL Wave -->
+    <string name="wave_payment_url">https://pay.wave.com/m/M_ci_jwxwatdcoKS8/c/ci/?amount=290</string>
+
+    <!-- Options des listes déroulantes -->
+    <string-array name="domaine_options">
+        <item>Bâtiment et travaux publics</item>
+        <item>Électricité et plomberie</item>
+        <item>Mécanique et automobile</item>
+        <item>Transport et livraison</item>
+        <item>Informatique et technologie</item>
+        <item>Communication et marketing</item>
+        <item>Commerce et vente</item>
+        <item>Restauration et alimentation</item>
+        <item>Beauté, coiffure et esthétique</item>
+        <item>Couture et mode</item>
+        <item>Ménage et entretien</item>
+        <item>Agriculture et élevage</item>
+        <item>Musique, danse et spectacle</item>
+        <item>Photographie et audiovisuel</item>
+        <item>Événementiel et décoration</item>
+        <item>Enseignement et formation</item>
+        <item>Sécurité et gardiennage</item>
+        <item>Autres métiers</item>
+    </string-array>
+
+    <string-array name="experience_options">
+        <item>Débutant</item>
+        <item>Moins d’un an</item>
+        <item>1 à 3 ans</item>
+        <item>4 à 6 ans</item>
+        <item>Plus de 6 ans</item>
+    </string-array>
+
+    <string-array name="dispo_options">
+        <item>Immédiatement disponible</item>
+        <item>Disponible à temps partiel</item>
+        <item>Disponible à temps plein</item>
+        <item>Sur rendez-vous ou selon les missions</item>
+    </string-array>
+
+    <string-array name="zone_options">
+        <item>Ma commune uniquement</item>
+        <item>Abidjan et environs</item>
+        <item>Partout en Côte d’Ivoire</item>
+        <item>Autre zone à préciser</item>
+    </string-array>
+
+    <!-- Boutique de Publication -->
+    <string name="home_btn_boutique">BOUTIQUE DE PUBLICATION</string>
+    <string name="home_btn_boutique_two_line">BOUTIQUE DE\nPUBLICATION</string>
+    <string name="home_btn_boutique_title">BOUTIQUE</string>
+    <string name="home_btn_boutique_subtitle">DE PUBLICATION</string>
+    <string name="cd_boutique_cart_icon">Icône panier Boutique de publication</string>
+    <string name="cd_boutique_megaphone">Icône annonce Boutique de publication</string>
+    <string name="whatsapp_image_ready_hint">Image principale prête : collez-la ou joignez-la depuis la galerie dans cette discussion.</string>
+    <string name="boutique_title">BOUTIQUE DE PUBLICATION</string>
+    <string name="boutique_selector_label">CHOISIR LE TYPE DE PUBLICATION</string>
+    <string name="boutique_selector_placeholder">Sélectionner une catégorie</string>
+    <string name="boutique_selector_short_placeholder">Choisir…</string>
+    <string name="boutique_next_cta">SUIVANT</string>
+    <string name="boutique_choose_publication_cta">FAIRE UN CHOIX DE PUBLICATION</string>
+    <string name="boutique_picker_modal_title">CHOISISSEZ UN TITRE DE PUBLICATION</string>
+    <string name="boutique_picker_modal_subtitle">Choisissez la catégorie correspondant à votre annonce pour commencer votre publication sur RELATION MG.</string>
+    <string name="boutique_picker_cat_affiches">Affiches</string>
+    <string name="boutique_picker_cat_location">Location</string>
+    <string name="boutique_picker_cat_vente">Vente</string>
+    <string name="boutique_picker_cat_immobilier">Immobilier</string>
+    <string name="boutique_picker_cat_residence">Résidence</string>
+    <string name="boutique_picker_cat_hotel">Hôtel</string>
+    <string name="boutique_picker_cat_restaurant">Restaurant</string>
+    <string name="cd_boutique_picker_icon">Icône de boutique de publication</string>
+    <string name="cd_boutique_picker_close">Fermer la sélection de catégorie</string>
+    <string name="boutique_err_select_type">Veuillez choisir un type de publication avant de continuer.</string>
+
+    <string name="boutique_cat_affiches">Publication d\'affiches</string>
+    <string name="boutique_cat_location">Location</string>
+    <string name="boutique_cat_vente">Vente</string>
+    <string name="boutique_cat_immobilier">Immobilier</string>
+    <string name="boutique_cat_residence">résidence</string>
+    <string name="boutique_cat_hotel">hôtel</string>
+    <string name="boutique_cat_restaurant">Restaurant</string>
+
+    <string name="boutique_filter_all">Toutes</string>
+    <string name="boutique_filter_affiches">Affiches</string>
+    <string name="boutique_filter_location">Location</string>
+    <string name="boutique_filter_vente">Vente</string>
+    <string name="boutique_filter_immobilier">Immobilier</string>
+    <string name="boutique_filter_residence">résidence</string>
+    <string name="boutique_filter_hotel">hôtel</string>
+    <string name="boutique_filter_restaurant">restaurant</string>
+
+    <string name="boutique_badge_affiche">affiche</string>
+    <string name="boutique_badge_location">location</string>
+    <string name="boutique_badge_vente">vente</string>
+    <string name="boutique_badge_immo_louer">immobilier · à louer</string>
+    <string name="boutique_badge_immo_vendre">immobilier · à vendre</string>
+    <string name="boutique_badge_residence">résidence</string>
+    <string name="boutique_badge_hotel">hôtel</string>
+    <string name="boutique_badge_restaurant">restaurant</string>
+
+    <string name="boutique_empty">Aucune publication dans la boutique pour le moment.</string>
+    <string name="boutique_empty_category">Aucune annonce publiée dans cette catégorie.</string>
+    <string name="boutique_search_placeholder">Rechercher dans la boutique…</string>
+
+    <!-- Formulaire Boutique : champs spécifiques -->
+    <string name="boutique_label_affiche_title">Titre de l\'affiche</string>
+    <string name="boutique_placeholder_affiche_title">Ex. : Grand événement, Promotion coiffure…</string>
+    <string name="boutique_label_affiche_desc">Description ou informations complémentaires</string>
+    <string name="boutique_placeholder_affiche_desc">Détails, lieu, horaires ou informations utiles…</string>
+    <string name="boutique_label_affiche_photos">Intégration de l\'affiche en image (max 2)</string>
+    <string name="boutique_dropzone_affiche_title">Choisissez jusqu\'à 2 images d\'affiche</string>
+
+    <string name="boutique_label_location_name">Nom du bien ou de l\'objet à louer</string>
+    <string name="boutique_placeholder_location_name">Ex. : Groupe électrogène, Sonorisation…</string>
+    <string name="boutique_label_location_price">Prix de location</string>
+    <string name="boutique_placeholder_location_price">Ex. : 20 000 CFA / jour</string>
+
+    <string name="boutique_label_vente_name">Nom du produit ou de l\'objet à vendre</string>
+    <string name="boutique_placeholder_vente_name">Ex. : Réfrigérateur neuf, Machine à coudre…</string>
+    <string name="boutique_label_vente_price">Prix de vente</string>
+    <string name="boutique_placeholder_vente_price">Ex. : 125 000 CFA</string>
+
+    <string name="boutique_label_description">Description</string>
+    <string name="boutique_placeholder_description">Décrivez clairement votre annonce…</string>
+    <string name="boutique_label_photos_max2">Photo (max 2)</string>
+    <string name="boutique_dropzone_max2_title">Choisissez jusqu\'à 2 photos depuis votre galerie</string>
+    <string name="boutique_dropzone_max2_note">Limite de taille : 10 Mo par image · 2 images maximum</string>
+
+    <string name="boutique_label_immo_type">Type de bien</string>
+    <string name="boutique_placeholder_immo_type">Choisissez le type de bien</string>
+    <string name="boutique_label_immo_choice">Choix</string>
+    <string name="boutique_choice_louer">À louer</string>
+    <string name="boutique_choice_vendre">À vendre</string>
+    <string name="boutique_label_immo_title">Titre du bien immobilier</string>
+    <string name="boutique_placeholder_immo_title">Ex. : Villa 4 pièces avec cour, Magasin…</string>
+    <string name="boutique_label_immo_location">Localisation du bien</string>
+    <string name="boutique_placeholder_immo_location">Ex. : Cocody Riviera 3, Yopougon…</string>
+    <string name="boutique_label_photos_max3">Photo (max 3)</string>
+    <string name="boutique_dropzone_max3_title">Choisissez jusqu\'à 3 photos depuis votre galerie</string>
+    <string name="boutique_dropzone_max3_note">Limite de taille : 10 Mo par image · 3 images maximum</string>
+
+    <string name="boutique_label_residence_name">Désignation de la résidence</string>
+    <string name="boutique_placeholder_residence_name">Ex. : Résidence Les Palmiers, Studio meublé…</string>
+    <string name="boutique_label_residence_location">Localisation</string>
+    <string name="boutique_placeholder_residence_location">Ex. : Cocody Angré, Assinie, Zone 4…</string>
+    <string name="boutique_placeholder_residence_desc">Chambres, équipements, commodités, conditions de séjour…</string>
+    <string name="boutique_recap_residence_name">Désignation</string>
+    <string name="boutique_err_residence_location">Veuillez indiquer la localisation.</string>
+
+    <string name="boutique_label_formulas_section">Formules et tarifs</string>
+    <string name="boutique_checkbox_passage">Passage</string>
+    <string name="boutique_label_passage_price">Prix du passage</string>
+    <string name="boutique_placeholder_passage_price">Ex. : 10 000 CFA</string>
+    <string name="boutique_err_passage_price">Veuillez saisir le prix du passage.</string>
+    <string name="boutique_checkbox_nue_nuit">Nue nuit</string>
+    <string name="boutique_checkbox_journee">Journée</string>
+    <string name="boutique_label_journee_price">Prix de la journée</string>
+    <string name="boutique_placeholder_journee_price">Ex. : 25 000 CFA</string>
+    <string name="boutique_err_journee_price">Veuillez saisir le prix de la journée.</string>
+
+    <string name="boutique_label_hotel_name">Nom de l\'hôtel</string>
+    <string name="boutique_placeholder_hotel_name">Ex. : Hôtel Étoile d\'Abidjan, Royal Lagoon…</string>
+    <string name="boutique_label_hotel_desc">Description et présentation</string>
+    <string name="boutique_placeholder_hotel_desc">Présentation de l\'établissement, chambres, cadre…</string>
+    <string name="boutique_label_hotel_services">Informations sur les services proposés</string>
+    <string name="boutique_placeholder_hotel_services">Ex. : Climatisation, wifi, petit-déjeuner, piscine, parking…</string>
+    <string name="boutique_err_hotel_services">Veuillez préciser les services proposés.</string>
+
+    <string name="boutique_label_restaurant_name">Nom du restaurant</string>
+    <string name="boutique_placeholder_restaurant_name">Ex. : Chez Tantie, Le Maquis du Plateau…</string>
+    <string name="boutique_label_restaurant_tarifs">Tarifs</string>
+    <string name="boutique_placeholder_restaurant_tarifs">Ex. : Plats à partir de 2 500 CFA, Menu du jour…</string>
+    <string name="boutique_placeholder_restaurant_desc">Spécialités culinaires, plats, horaires d\'ouverture…</string>
+
+    <string name="boutique_err_title">Veuillez renseigner un titre valide.</string>
+    <string name="boutique_err_price">Veuillez indiquer le prix.</string>
+    <string name="boutique_err_property_type">Veuillez sélectionner le type de bien.</string>
+    <string name="boutique_err_location">Veuillez indiquer la localisation du bien.</string>
+    <string name="boutique_err_description">Veuillez ajouter une description.</string>
+    <string name="boutique_err_photos">Veuillez ajouter au moins une image.</string>
+    <string name="boutique_err_missing_phone">Votre numéro de téléphone RELATION MG est requis pour publier.</string>
+    <string name="boutique_toast_max_photos">%1$d images maximum.</string>
+
+    <!-- Option WhatsApp & Paiement Boutique -->
+    <string name="boutique_whatsapp_checkbox">ACTIVER WHATSAPP ET APPEL (+190 F CFA)</string>
+    <string name="boutique_whatsapp_account_number">Numéro associé à votre compte : %1$s</string>
+    <string name="boutique_tarif_label">Tarif de publication : %1$d F CFA</string>
+    <string name="boutique_publish_cta">PUBLIER</string>
+    <string name="boutique_pay_badge">BOUTIQUE DE PUBLICATION · RELATION MG</string>
+    <string name="boutique_pay_secure_note">Vous serez redirigé vers Wave pour régler %1$d F CFA.</string>
+    <string name="boutique_publish_success">Votre annonce a été envoyée et est EN ATTENTE DE VALIDATION par l\'administrateur !</string>
+    <string name="boutique_wallet_publish_success">Paiement effectué avec votre portefeuille ! Votre annonce a été validée et mise en ligne automatiquement.</string>
+    <string name="apercu_wallet_publish_success">Paiement effectué avec votre portefeuille ! Votre profil a été validé et mis en ligne automatiquement.</string>
+    <string name="boutique_delete_title">Supprimer cette publication</string>
+    <string name="boutique_delete_message">Voulez-vous vraiment supprimer définitivement cette annonce de la Boutique pour tous les utilisateurs ?</string>
+    <string name="boutique_delete_success">Annonce supprimée définitivement.</string>
+
+    <!-- Actions cartes Boutique -->
+    <string name="boutique_card_price_label">Prix</string>
+    <string name="cd_boutique_message">Envoyer un message à l\'annonceur</string>
+    <string name="cd_boutique_whatsapp">Contacter sur WhatsApp</string>
+    <string name="cd_boutique_call">Appeler l\'annonceur</string>
+    <string name="boutique_no_whatsapp_app">Impossible d\'ouvrir WhatsApp sur cet appareil.</string>
+    <string name="whatsapp_publication_prefill_message_format">Bonjour, je vous contacte depuis RELATION MG. Je suis intéressé(e) par votre service : %1$s. J\'aimerais avoir plus d\'informations.</string>
+    <string name="whatsapp_publication_prefill_message_fallback">Bonjour, je vous contacte depuis RELATION MG. Je suis intéressé(e) par votre service. J\'aimerais avoir plus d\'informations.</string>
+    <string name="whatsapp_publication_share_intro">Bonjour, je vous contacte depuis RELATION MG concernant votre publication. Je souhaiterais avoir plus d\'informations.</string>
+    <string name="boutique_no_dialer_app">Aucune application d\'appel disponible.</string>
+    <string name="boutique_no_phone">Aucun numéro disponible pour cette annonce.</string>
+    <string name="boutique_message_title">Contacter %1$s</string>
+    <string name="boutique_message_placeholder">Écrivez votre message concernant cette publication…</string>
+    <string name="boutique_own_listing_notice">Ceci est votre annonce publiée.</string>
+
+    <string-array name="boutique_immobilier_types">
+        <item>Maison</item>
+        <item>Appartement</item>
+        <item>Studio</item>
+        <item>Magasin</item>
+        <item>Terrain</item>
+        <item>Bureau / Local commercial</item>
+    </string-array>
+
+    <!-- Module Partenariat & Mon Espace -->
+    <string name="profile_btn_sign_partnership">SIGNER UN PARTENARIAT</string>
+    <string name="profile_btn_my_partner_space">MON ESPACE PARTENAIRE</string>
+    <string name="profile_btn_wallet">PORTEFEUILLE</string>
+    <string name="profile_label_wallet">PORTEFEUILLE</string>
+    <string name="profile_wallet_balance_format">%1$d F CFA</string>
+    <string name="profile_btn_admin_partnerships">GESTION DES PARTENARIATS</string>
+    <string name="home_banner_partnership_title">DÉCOUVRIR LES OFFRES DE PARTENARIAT</string>
+    <string name="home_banner_partnership_subtitle">Entreprises, agences immobilières, auto &amp; partenaires officiels RELATION MG</string>
+    <string name="home_banner_partnership_cta">Explorer l\'annuaire</string>
+
+    <string name="partnership_welcome_title">BIENVENUE DANS L\'OPTION DE PARTENARIAT</string>
+    <string name="partnership_welcome_intro">Développez la visibilité de votre entreprise ou agence sur RELATION MG. Présentez vos services officiels aux visiteurs et activez, si vous le souhaitez, votre espace de publication dédié.</string>
+    <string name="partnership_choose_type_label">Choisissez votre type d\'activité :</string>
+    <string name="partnership_next_cta">Suivant</string>
+
+    <string name="partnership_form_title">Dossier de partenariat</string>
+    <string name="partnership_gmail_public_toggle">Autoriser l\'affichage public de mon adresse Gmail aux visiteurs</string>
+    <string name="partnership_gmail_private_note">Votre adresse Gmail et vos coordonnées privées restent strictement confidentielles si cette case n\'est pas cochée.</string>
+    <string name="partnership_logo_label">Logo ou photo officielle de l\'entreprise / agence (optionnel)</string>
+    <string name="partnership_logo_pick">Choisir un logo ou une photo</string>
+    <string name="partnership_logo_change">Changer l\'image</string>
+    <string name="partnership_logo_remove">Retirer l\'image</string>
+    <string name="partnership_fee_mode_title">Formule de mise en ligne du partenaire</string>
+    <string name="partnership_option_simple_title">Mise en ligne simple du partenaire</string>
+    <string name="partnership_option_simple_desc">Publication de votre profil officiel dans l\'annuaire des partenaires (%1$d F CFA).</string>
+    <string name="partnership_activate_space_checkbox">Mise en ligne + Espace partenaire</string>
+    <string name="partnership_activate_space_desc">%1$d F CFA mise en ligne + %2$d F CFA création de votre espace partenaire (150 F CFA par publication).</string>
+    <string name="partnership_total_fee_label">Total à payer :</string>
+    <string name="partnership_submit_free_cta">Envoyer ma demande de partenariat</string>
+    <string name="partnership_submit_paid_cta">Continuer vers le paiement (%1$d F CFA)</string>
+
+    <string name="partnership_pay_listing_badge">MISE EN LIGNE PARTENAIRE</string>
+    <string name="partnership_pay_space_badge">MISE EN LIGNE + ESPACE PARTENAIRE</string>
+    <string name="partnership_pay_pub_badge">PUBLICATION MON ESPACE PARTENAIRE</string>
+    <string name="partnership_wave_ref_label">Référence de transaction Wave</string>
+    <string name="partnership_wave_ref_placeholder">Ex. : WV123456 ou code de confirmation</string>
+    <string name="partnership_wave_confirm_cta">Valider mon paiement Wave</string>
+    <string name="partnership_wave_reopen_cta">Ouvrir Wave à nouveau</string>
+
+    <string name="partners_directory_title">OFFRES DE PARTENARIAT</string>
+    <string name="partners_directory_search">Rechercher un partenaire, ville, service…</string>
+    <string name="partners_directory_empty">Aucun partenaire officiel actif pour le moment.</string>
+    <string name="partner_contact_gmail_cta">Contacter par Gmail</string>
+    <string name="cd_expand_partner_info">Développer les informations du partenaire</string>
+    <string name="cd_collapse_partner_info">Réduire les informations du partenaire</string>
+    <string name="partner_info_expand_hint">Voir les informations du partenaire</string>
+    <string name="partner_info_collapse_hint">Masquer les informations</string>
+    <string name="partner_space_title">MON ESPACE PARTENAIRE</string>
+    <string name="partner_space_no_price_toggle">Ne pas indiquer de prix</string>
+    <string name="partner_space_price_label">Prix / Montant (ex. : 1500 CFA)</string>
+    <string name="partner_space_price_placeholder">Ex. : 1500 CFA</string>
+    <string name="partner_space_publish_cta">Publier (150 F CFA)</string>
+    <string name="partner_space_publish_cta_format">Publier (%1$d F CFA)</string>
+    <string name="admin_partnerships_title">GESTION DES PARTENARIATS</string>
+
+    <string name="partner_wallet_title">MON PORTEFEUILLE</string>
+    <string name="partner_wallet_subtitle">Chaque publication associée à votre profil et validée en ligne vous rapporte automatiquement 150 F CFA.</string>
+    <string name="partner_wallet_balance_label">Solde disponible</string>
+    <string name="partner_wallet_total_earned_label">Total cumulé</string>
+    <string name="partner_wallet_credited_pubs_label">Publications associées</string>
+    <string name="partner_wallet_history_title">Historique des opérations</string>
+    <string name="partner_wallet_history_empty">Aucun gain enregistré pour ce partenaire pour le moment.\nLorsqu\'une publication associée à ce partenaire sera validée en ligne, +150 F CFA seront crédités ici.</string>
+    <string name="partner_wallet_not_partner_title">Aucun portefeuille partenaire</string>
+    <string name="partner_wallet_not_partner_desc">Devenez partenaire RELATION MG pour obtenir votre portefeuille dédié et gagner 150 F CFA à chaque publication validée associée à votre structure.</string>
+
+    <!-- Validation administrateur & Modération publications -->
+    <string name="admin_btn_confirm">CONFIRMER</string>
+    <string name="admin_btn_already_confirmed">DÉJÀ CONFIRMÉ</string>
+    <string name="admin_btn_accept">ACCEPTER</string>
+    <string name="admin_btn_already_accepted">DÉJÀ ACCEPTÉ</string>
+    <string name="admin_btn_reject">REFUSER</string>
+
+    <string name="moderation_status_pending_validation">EN ATTENTE DE VALIDATION</string>
+    <string name="moderation_status_pending_payment">EN ATTENTE DE PAIEMENT WAVE</string>
+    <string name="moderation_status_accepted">ACCEPTÉE</string>
+    <string name="moderation_status_rejected">REFUSÉE</string>
+
+    <string name="moderation_refusal_dialog_title">Motif du refus</string>
+    <string name="moderation_refusal_dialog_subtitle">Indiquez à l\'utilisateur la raison précise du refus et ce qu\'il doit corriger.</string>
+    <string name="moderation_refusal_reason_label">Motif du refus</string>
+    <string name="moderation_refusal_reason_placeholder">Ex. : Photos floues ou informations incomplètes</string>
+    <string name="moderation_refusal_message_label">Message d\'explication pour l\'utilisateur</string>
+    <string name="moderation_refusal_message_placeholder">Expliquez clairement ce qui doit être corrigé avant de renvoyer la demande…</string>
+    <string name="moderation_refusal_send_cta">Envoyer le refus</string>
+    <string name="moderation_refusal_error_empty">Veuillez préciser un motif et un message d\'explication.</string>
+
+    <string name="user_refusal_title">Publication refusée par l\'administrateur</string>
+    <string name="user_refusal_reason_prefix">Motif : %1$s</string>
+    <string name="user_refusal_message_prefix">Explication : %1$s</string>
+    <string name="user_refusal_retry_cta">MODIFIER ET RENVOYER MA DEMANDE</string>
+    <string name="user_refusal_retry_short">RÉESSAYER</string>
+    <string name="cd_delete_refused_item">Supprimer définitivement cette demande refusée</string>
+    <string name="refused_delete_dialog_title">Supprimer la demande refusée</string>
+    <string name="refused_delete_dialog_message">Voulez-vous vraiment supprimer définitivement cette demande refusée ? Cette action est irréversible et retirera la soumission ainsi que toutes ses données associées.</string>
+    <string name="refused_delete_confirm">Supprimer</string>
+    <string name="admin_pub_delete_dialog_title">Supprimer la publication</string>
+    <string name="admin_pub_delete_dialog_message">Voulez-vous vraiment supprimer définitivement « %1$s » ainsi que toutes ses données associées pour tous les utilisateurs ?</string>
+    <string name="user_pending_validation_desc">Paiement confirmé. Votre publication est en cours de vérification par l\'administrateur avant mise en ligne.</string>
+    <string name="resubmit_banner_title">Correction après refus</string>
+    <string name="resubmit_banner_desc">Vos informations et photos précédentes ont été restaurées. Corrigez les éléments demandés puis validez à nouveau.</string>
+    <string name="resubmit_cancel_cta">Annuler la modification</string>
+    <string name="apercu_my_publications_section">Mes publications (suivi de validation)</string>
+    <string name="boutique_my_publications_section">Mes annonces (suivi de validation)</string>
+
+    <!-- Option facultative Partenaire associé sur les publications -->
+    <string name="add_partner_optional_cta">AJOUTER UN PARTENAIRE</string>
+    <string name="add_partner_optional_hint">Option facultative : associez un partenaire enregistré à votre publication</string>
+    <string name="add_partner_clear_cta">Retirer le partenaire</string>
+    <string name="add_partner_empty_list">Aucun partenaire enregistré pour le moment.</string>
+    <string name="add_partner_empty_others">Aucun autre partenaire disponible pour le moment.</string>
+    <string name="add_partner_loading">Chargement des partenaires enregistrés…</string>
+    <string name="associated_partner_label">partenaire associé</string>
+    <string name="cd_associated_partner_logo">Logo du partenaire %1$s</string>
+
+    <!-- Menu : formulaire déroulant, prestataires en ligne & retour en haut -->
+    <string name="home_form_toggle_open_hint">Cliquez pour ouvrir le formulaire</string>
+    <string name="home_form_toggle_close_hint">Cliquez pour refermer le formulaire</string>
+    <string name="cd_form_toggle">Ouvrir ou refermer le formulaire</string>
+    <string name="cd_scroll_to_top">Remonter tout en haut</string>
+    <string name="home_providers_section_subtitle">Découvrez tous les prestataires validés et mis en ligne.</string>
+
+    <!-- Mise à jour de l'application -->
+    <string name="app_update_section_title">MISE À JOUR DE L\'APPLICATION</string>
+    <string name="app_update_available_button">NOUVELLE MISE À JOUR DISPONIBLE</string>
+    <string name="app_update_up_to_date">APPLICATION À JOUR</string>
+    <string name="app_update_checking">Vérification en cours…</string>
+    <string name="app_update_downloading">TÉLÉCHARGEMENT DE LA MISE À JOUR EN COURS…</string>
+    <string name="app_update_install_button">INSTALLER LA MISE À JOUR</string>
+    <string name="app_update_retry_button">RÉESSAYER LE TÉLÉCHARGEMENT</string>
+    <string name="app_update_unknown_sources_title">Autorisation requise par Android</string>
+    <string name="app_update_unknown_sources_desc">Pour installer la mise à jour, autorisez RELATION MG dans « Installer des applis inconnues » puis revenez ici. Vos comptes, profils et données restent conservés.</string>
+    <string name="app_update_open_settings_button">AUTORISER DANS LES PARAMÈTRES</string>
+    <string name="app_update_data_safe_note">Vos comptes, profils, portefeuilles et publications restent intacts après la mise à jour.</string>
+
+    <!-- Liens facultatifs & lecture vocale des champs -->
+    <string name="label_location_link">Lien de localisation</string>
+    <string name="placeholder_location_link">Ex. : lien Google Maps ou itinéraire</string>
+    <string name="label_social_link">Lien de site / réseau social</string>
+    <string name="placeholder_social_link">Ex. : site web, Facebook, TikTok, Instagram…</string>
+    <string name="optional_field_suffix">(facultatif)</string>
+    <string name="detail_view_location">VOIR LA LOCALISATION</string>
+    <string name="detail_visit_link">VISITER LE LIEN</string>
+    <string name="link_invalid_or_unavailable">Impossible d\'ouvrir ce lien sur cet appareil.</string>
+    <string name="link_no_browser">Aucun navigateur disponible pour ouvrir le lien.</string>
+    <string name="cd_read_field_aloud">Lire à haute voix : %1$s</string>
+
+    <!-- Confirmation obligatoire avant paiement / publication -->
+    <string name="pre_pub_confirm_message">ATTENTION : Après validation de votre publication, vous ne pourrez plus modifier les informations envoyées. Veuillez vérifier que toutes vos informations sont correctes avant de continuer.</string>
+    <string name="pre_pub_confirm_back">RETOUR</string>
+    <string name="pre_pub_confirm_validate">VALIDER</string>
+    <string name="cd_pre_pub_warning">Avertissement avant validation</string>
+
+    <!-- Mise en ligne professionnelle - Nouvelle étude -->
+    <string name="prof_study_section_title">MISE EN LIGNE PROFESSIONNELLE – NOUVELLE ÉTUDE</string>
+    <string name="prof_study_page_title">Formulaire de nouvelle étude élevée</string>
+    <string name="prof_study_page_description">Espace dédié aux étudiants et professionnels à la recherche d\'opportunités d\'emploi. Parcourez les profils déjà en ligne.</string>
+    <string name="prof_study_open_form_cta">Formulaire d\'étudiants qualifié</string>
+    <string name="prof_study_fill_cta">REMPLIR MES INFORMATIONS PROFESSIONNELLES</string>
+    <string name="prof_study_profiles_header">Profils validés en ligne</string>
+    <string name="prof_study_validated_badge">Profil validé</string>
+    <string name="prof_study_download_cv_cta">TÉLÉCHARGER MON CV</string>
+    <string name="prof_study_join_cv_title">JOINDRE MON CV *</string>
+    <string name="prof_study_join_cv_button">JOINDRE MON CV</string>
+    <string name="prof_study_change_cv_button">CHANGER DE CV</string>
+    <string name="prof_study_cv_hint">Formats acceptés : PDF ou image (JPG, PNG) depuis la galerie ou les fichiers (max 550 Ko).</string>
+    <string name="prof_study_cv_attached_badge">CV joint</string>
+    <string name="prof_study_cv_missing_err">Veuillez joindre votre CV (PDF ou image) avant de continuer.</string>
+    <string name="prof_study_cv_invalid_format">Format non supporté. Choisissez un fichier PDF ou une image.</string>
+    <string name="prof_study_cv_too_large">Ce fichier PDF est trop volumineux (max 550 Ko). Compressez-le avant de le joindre.</string>
+    <string name="prof_study_cv_read_error">Impossible de lire ce fichier CV.</string>
+    <string name="prof_study_cv_download_success">CV enregistré (%1$s).</string>
+    <string name="prof_study_cv_no_viewer">CV enregistré dans Téléchargements, aucune application trouvée pour l\'ouvrir.</string>
+    <string name="prof_study_photo_label">Photo de profil (facultative)</string>
+    <string name="prof_study_photo_pick">Choisir une photo</string>
+    <string name="prof_study_photo_remove">Retirer</string>
+    <string name="prof_study_label_full_name">Nom et prénom *</string>
+    <string name="prof_study_placeholder_full_name">Ex. : Kouadio Jean-Marc</string>
+    <string name="prof_study_label_city">Ville *</string>
+    <string name="prof_study_placeholder_city">Ex. : Abidjan, Bouaké…</string>
+    <string name="prof_study_label_phone">Numéro de téléphone / WhatsApp *</string>
+    <string name="prof_study_placeholder_phone">Ex. : 0701020304</string>
+    <string name="prof_study_label_study_field">Domaine d\'études ou de formation *</string>
+    <string name="prof_study_placeholder_study_field">Sélectionnez votre domaine d\'études</string>
+    <string name="prof_study_placeholder_study_field_other">Précisez votre domaine d\'études ou de formation</string>
+    <string name="prof_study_label_institution">Établissement fréquenté *</string>
+    <string name="prof_study_placeholder_institution">Ex. : Université Félix Houphouët-Boigny</string>
+    <string name="prof_study_label_level">Niveau d\'études *</string>
+    <string name="prof_study_placeholder_level">Sélectionnez votre niveau d\'études</string>
+    <string name="prof_study_placeholder_level_other">Précisez votre niveau d\'études</string>
+    <string name="prof_study_label_diploma">Série ou diplôme obtenu *</string>
+    <string name="prof_study_placeholder_diploma">Sélectionnez votre série ou diplôme</string>
+    <string name="prof_study_placeholder_diploma_other">Saisissez votre série ou diplôme</string>
+    <string name="prof_study_err_level">Veuillez sélectionner votre niveau d\'études.</string>
+    <string name="prof_study_err_level_other">Veuillez préciser votre niveau d\'études.</string>
+    <string name="prof_study_err_diploma">Veuillez sélectionner votre série ou diplôme.</string>
+    <string name="prof_study_err_diploma_other">Veuillez saisir votre série ou diplôme.</string>
+    <string name="prof_study_err_study_field">Veuillez sélectionner votre domaine d\'études.</string>
+    <string name="prof_study_err_study_field_other">Veuillez préciser votre domaine d\'études.</string>
+    <string name="prof_study_label_specialty">Spécialité ou domaine professionnel *</string>
+    <string name="prof_study_placeholder_specialty">Ex. : Développement mobile, Audit fiscal, Bâtiment…</string>
+    <string name="prof_study_label_skills">Compétences *</string>
+    <string name="prof_study_placeholder_skills">Ex. : Gestion de projet, Bureautique, AutoCAD…</string>
+    <string name="prof_study_label_experiences">Expériences professionnelles (facultatif)</string>
+    <string name="prof_study_placeholder_experiences">Ex. : Stage 6 mois, 2 ans d\'expérience, missions réalisées…</string>
+    <string name="prof_study_label_description">Description et autres informations utiles (facultatif)</string>
+    <string name="prof_study_placeholder_description">Précisez vos atouts, disponibilités ou objectifs…</string>
+    <string name="prof_study_submit_cta">Valider et passer au paiement (290 F CFA)</string>
+    <string name="prof_study_submit_cta_format">Valider et passer au paiement (%1$d F CFA)</string>
+    <string name="prof_study_pay_badge">MISE EN LIGNE PROFESSIONNELLE – NOUVELLE ÉTUDE</string>
+    <string name="prof_study_pay_secure_note">Frais de mise en ligne professionnelle : 290 F CFA. Après paiement, votre dossier passe en attente de validation par l\'administrateur avant publication.</string>
+    <string name="prof_study_pay_secure_note_format">Frais de mise en ligne professionnelle : %1$d F CFA. Après paiement, votre dossier passe en attente de validation par l\'administrateur avant publication.</string>
+    <string name="prof_study_publish_success">Dossier envoyé ! Finalisez le paiement Wave de 290 F CFA pour la validation administrateur.</string>
+    <string name="prof_study_publish_success_format">Dossier envoyé ! Finalisez le paiement Wave de %1$d F CFA pour la validation administrateur.</string>
+    <string name="prof_study_wallet_publish_success">Paiement de 290 F CFA effectué par portefeuille ! Votre profil professionnel est en ligne.</string>
+    <string name="prof_study_wallet_publish_success_format">Paiement de %1$d F CFA effectué par portefeuille ! Votre profil professionnel est en ligne.</string>
+    <string name="prof_study_delete_success">Profil professionnel supprimé.</string>
+    <string name="prof_study_empty_validated">Aucun profil professionnel validé pour le moment.</string>
+    <string name="prof_study_search_placeholder">Rechercher un profil, domaine, compétence, ville…</string>
+    <string name="prof_study_my_tracking_title">Mes dossiers professionnels (suivi de validation)</string>
+
+    <!-- Limite de créations de partenariats & Activation tardive Mon Espace -->
+    <string name="partnership_limit_reached_message">LIMITE DE CRÉATION DE PARTENARIATS ATTEINTE !</string>
+    <string name="partnership_limit_reached_desc">Vous avez déjà créé le maximum autorisé de 2 partenariats pour ce compte. Vous pouvez consulter vos partenariats existants ou activer Mon Espace Partenaire sur ceux qui n\'en disposent pas encore.</string>
+    <string name="partnership_limit_view_mine_cta">VOIR MES PARTENARIATS</string>
+    <string name="partnership_activate_space_btn">ACTIVER MON ESPACE</string>
+    <string name="partnership_late_space_title">Activation de « Mon Espace Partenaire »</string>
+    <string name="partnership_late_space_checkbox">Activer Mon Espace Partenaire (%1$d F CFA)</string>
+    <string name="partnership_late_space_checkbox_desc">Cochez cette case pour activer votre espace de publication dédié sur ce partenariat existant (%1$d F CFA · 150 F CFA par publication).</string>
+    <string name="partnership_late_space_required_err">Veuillez cocher la case d\'activation de Mon Espace Partenaire pour continuer.</string>
+    <string name="partnership_pay_late_space_badge">ACTIVATION MON ESPACE PARTENAIRE</string>
+
+    <!-- Assistant FILANT225 (Messagerie directe Administrateur / Utilisateurs) -->
+    <string name="assistant_filant225_button">ASSISTANT FILANT225</string>
+    <string name="assistant_filant225_header_title">Assistant FILANT225</string>
+    <string name="assistant_filant225_header_badge">Administration RELATION MG</string>
+    <string name="assistant_filant225_welcome">Bonjour ! Bienvenue sur l\'Assistant FILANT225 de RELATION MG. Échangez directement avec l\'administrateur ou accédez rapidement aux formulaires et services ci-dessous.</string>
+    <string name="assistant_filant225_choice_boutique">1. REMPLIR MON FORMULAIRE DE BOUTIQUE DE PUBLICATION</string>
+    <string name="assistant_filant225_choice_personal_info">2. REMPLIR MON FORMULAIRE D\'INFORMATIONS PERSONNELLES</string>
+    <string name="assistant_filant225_choice_professional_study">3. REMPLIR MON FORMULAIRE DE MISE EN LIGNE PROFESSIONNELLE – NOUVELLE ÉTUDE</string>
+    <string name="assistant_filant225_choice_relative_info">4. METTRE UN PROCHE EN LIGNE</string>
+    <string name="assistant_filant225_choice_partnership">5. REMPLIR MON FORMULAIRE DE PARTENARIAT</string>
+    <string name="assistant_filant225_choice_partner_space">6. PUBLIER DANS MON ESPACE PARTENAIRE</string>
+    <string name="assistant_filant225_choice_identity_verification">7. VÉRIFICATION D\'IDENTITÉ</string>
+    <string name="assistant_filant225_boutique_pick_category">Choisissez votre type d\'annonce pour ouvrir le formulaire correspondant :</string>
+    <string name="assistant_filant225_partnership_pick_type">Choisissez votre type de partenaire pour ouvrir le formulaire :</string>
+    <string name="assistant_filant225_cat_immobilier_full">Immobilier (maison, terrain, appartement, studio, magasin, bureau…)</string>
+    <string name="assistant_filant225_input_placeholder">Écrivez votre message à l\'administrateur…</string>
+    <string name="assistant_filant225_card_default_preview">Discutez directement avec l\'administrateur ou accédez aux formulaires RELATION MG.</string>
+    <string name="assistant_filant225_sending">Envoi en cours…</string>
+    <string name="assistant_filant225_shortcuts_toggle">Services &amp; Formulaires rapides (7)</string>
+    <string name="cd_assistant_filant225">Ouvrir Assistant FILANT225</string>
+    <string name="assistant_action_open_boutique">Ouvrir la Boutique de publication</string>
+    <string name="assistant_action_open_boutique_cat">Ouvrir le formulaire : %1$s</string>
+    <string name="assistant_action_open_personal_self">Ouvrir : Me mettre en ligne</string>
+    <string name="assistant_action_open_personal_relative">Ouvrir : Mettre un proche en ligne</string>
+    <string name="assistant_action_open_professional_study">Ouvrir : Mise en ligne professionnelle</string>
+    <string name="assistant_action_open_partnership">Ouvrir : Offres de partenariat</string>
+    <string name="assistant_action_open_partner_space">Ouvrir : Mon Espace Partenaire</string>
+    <string name="assistant_action_open_partners_directory">Ouvrir : Annuaire des partenaires</string>
+    <string name="assistant_action_open_providers_apercu">Ouvrir : Prestataires en ligne</string>
+    <string name="assistant_action_open_identity_verification">Ouvrir : Vérification d\'identité</string>
+    <string name="assistant_action_open_conversations">Ouvrir : Messagerie</string>
+    <string name="assistant_action_open_partner_wallet">Ouvrir : Portefeuille Partenaire</string>
+
+    <!-- Gestion des images de l'application (Administration) -->
+    <string name="admin_tab_app_images">Images de l\'app</string>
+    <string name="admin_menu_images_title">GESTION DES IMAGES DE L\'APPLICATION</string>
+    <string name="admin_menu_images_subtitle">Modifiez les 4 visuels du menu avec aperçu avant enregistrement. Chaque image enregistrée devient automatiquement visible pour tous les utilisateurs.</string>
+    <string name="admin_menu_img_section_1_title">1. IMAGE DE COUVERTURE</string>
+    <string name="admin_menu_img_section_1_desc">Les 3 images ci-dessous défilent automatiquement en haut du menu. Vous pouvez remplacer chaque emplacement individuellement.</string>
+    <string name="admin_menu_img_section_2_title">2. IMAGE DES PRESTATAIRES</string>
+    <string name="admin_menu_img_section_3_title">3. OFFRE SPÉCIALE DE MISE EN LIGNE</string>
+    <string name="admin_menu_img_section_4_title">4. MISE EN LIGNE PROFESSIONNELLE - NOUVELLE ÉTUDE</string>
+    <string name="admin_menu_img_slot_cover_1">Image de couverture · Emplacement 1</string>
+    <string name="admin_menu_img_slot_cover_2">Image de couverture · Emplacement 2</string>
+    <string name="admin_menu_img_slot_cover_3">Image de couverture · Emplacement 3</string>
+    <string name="admin_menu_img_slot_providers">DÉCOUVRIR LES PRESTATAIRES DÉJÀ EN LIGNE</string>
+    <string name="admin_menu_img_slot_special_offer">OFFRE SPÉCIALE DE MISE EN LIGNE</string>
+    <string name="admin_menu_img_slot_prof_study">MISE EN LIGNE PROFESSIONNELLE - NOUVELLE ÉTUDE</string>
+    <string name="admin_menu_img_pick_btn">Sélectionner une image</string>
+    <string name="admin_menu_img_change_btn">Changer d\'image</string>
+    <string name="admin_menu_img_save_btn">Enregistrer</string>
+    <string name="admin_menu_img_saving_btn">Enregistrement…</string>
+    <string name="admin_menu_img_cancel_preview_btn">Annuler l\'aperçu</string>
+    <string name="admin_menu_img_reset_btn">Rétablir par défaut</string>
+    <string name="admin_menu_img_reset_dialog_title">Rétablir l\'image par défaut</string>
+    <string name="admin_menu_img_reset_dialog_message">Voulez-vous supprimer l\'image personnalisée pour « %1$s » et réafficher l\'image d\'origine de l\'application ?</string>
+    <string name="admin_menu_img_reset_confirm">Rétablir</string>
+    <string name="admin_menu_img_badge_preview">Aperçu avant enregistrement</string>
+    <string name="admin_menu_img_badge_custom">Personnalisée · En ligne</string>
+    <string name="admin_menu_img_badge_default">Image par défaut</string>
+    <string name="admin_menu_img_saved_toast">Image enregistrée et publiée pour tous les utilisateurs !</string>
+    <string name="admin_menu_img_reset_toast">Image par défaut rétablie pour tous les utilisateurs.</string>
+    <string name="admin_menu_img_invalid_msg">Veuillez sélectionner un fichier image valide.</string>
+    <string name="admin_menu_img_prepare_error">Impossible de préparer cette image. Essayez une autre image.</string>
+    <string name="admin_menu_img_save_error">Échec de l\'enregistrement de l\'image.</string>
+
+    <!-- Lecteur audio du menu -->
+    <string name="cd_menu_audio_play">Lire la présentation audio RELATION MG</string>
+    <string name="cd_menu_audio_pause">Mettre en pause la présentation audio RELATION MG</string>
+    <string name="cd_menu_audio_floating_player">Lecteur audio RELATION MG en arrière-plan</string>
+
+    <!-- Choix de l'espace de partenariat pour les publications -->
+    <string name="partner_space_chooser_title">Choisissez l\'espace de publication</string>
+    <string name="partner_space_chooser_subtitle">Vous disposez de %1$d espaces de partenariat activés. Sélectionnez celui qui accueillera votre publication :</string>
+    <string name="partner_space_select_cta">Publier dans cet espace</string>
+    <string name="partner_space_active_label">Espace actif : %1$s</string>
+    <string name="partner_space_change_cta">Changer d\'espace</string>
+    <string name="partner_space_header_choose_subtitle">Sélectionnez l\'espace qui accueillera votre annonce</string>
+
+    <!-- Correction automatique et suggestions des villes -->
+    <string name="form_correction_label">Correction proposée</string>
+    <string name="form_corrections_label">Corrections proposées</string>
+    <string name="form_correction_keep_original">Garder</string>
+    <string name="form_correction_apply_all">Tout corriger</string>
+    <string name="form_city_suggestions_title">Villes de Côte d\'Ivoire</string>
+    <string name="form_city_suggestions_close">Fermer</string>
+
+    <!-- Harmonisation des détails des publications -->
+    <string name="contact_caption_message">Message</string>
+    <string name="contact_caption_call">Appel</string>
+    <string name="contact_caption_whatsapp">WhatsApp</string>
+    <string name="contact_caption_internet">Internet</string>
+    <string name="contact_caption_location">Localisation</string>
+    <string name="detail_label_desc_presentation">Description et présentation</string>
+    <string name="detail_label_location">Localisation</string>
+    <string name="detail_label_services">Informations sur les services proposés</string>
+
+    <!-- Gestion de l'Assistant FILANT225 (Administration) & Notifications -->
+    <string name="admin_tab_assistant_filant225">GESTION DE L\'ASSISTANT FILANT225</string>
+    <string name="admin_assistant_section_title">GESTION DE L\'ASSISTANT FILANT225</string>
+    <string name="admin_assistant_section_subtitle">Consultez les messages reçus des utilisateurs, répondez individuellement en temps réel ou envoyez une annonce ciblée.</string>
+    <string name="admin_assistant_mode_threads">Conversations (%1$d)</string>
+    <string name="admin_assistant_mode_compose">Nouvel envoi / Annonce</string>
+    <string name="admin_assistant_filter_all">Toutes</string>
+    <string name="admin_assistant_filter_unread">Non lus (%1$d)</string>
+    <string name="admin_assistant_threads_empty">Aucune conversation Assistant FILANT225 pour le moment.</string>
+    <string name="admin_assistant_threads_unread_empty">Aucune conversation non lue.</string>
+    <string name="admin_assistant_unread_badge_format">%1$d non lu(s)</string>
+    <string name="admin_assistant_reply_placeholder">Répondre à cet utilisateur…</string>
+    <string name="admin_assistant_send_reply_cta">Envoyer la réponse</string>
+    <string name="admin_assistant_target_single">1 utilisateur</string>
+    <string name="admin_assistant_target_multi">Plusieurs utilisateurs</string>
+    <string name="admin_assistant_target_all">Tous les utilisateurs</string>
+    <string name="admin_assistant_kind_message">Message</string>
+    <string name="admin_assistant_kind_announcement">Annonce importante</string>
+    <string name="admin_assistant_search_users">Rechercher un utilisateur (nom, ville, numéro, Gmail)…</string>
+    <string name="admin_assistant_search_threads">Rechercher une discussion (nom, ville, téléphone, message)…</string>
+    <string name="admin_assistant_select_all">Tout sélectionner</string>
+    <string name="admin_assistant_clear_selection">Effacer</string>
+    <string name="admin_assistant_title_label">Titre / objet (optionnel)</string>
+    <string name="admin_assistant_title_placeholder">Ex. : Maintenance, Nouvelle offre, Information importante…</string>
+    <string name="admin_assistant_body_label">Message à envoyer *</string>
+    <string name="admin_assistant_body_placeholder">Rédigez votre message ou annonce pour les utilisateurs…</string>
+    <string name="admin_assistant_send_cta">Envoyer via l\'Assistant FILANT225</string>
+    <string name="admin_assistant_history_title">Messages et annonces envoyés (%1$d)</string>
+    <string name="admin_assistant_history_empty">Aucun message envoyé depuis la gestion de l\'Assistant FILANT225.</string>
+    <string name="admin_assistant_no_users">Aucun utilisateur enregistré pour le moment.</string>
+    <string name="assistant_admin_sender_badge">Administration RELATION MG</string>
+    <string name="assistant_admin_announcement_badge">ANNONCE IMPORTANTE</string>
+    <string name="assistant_admin_message_badge">MESSAGE OFFICIEL</string>
+    <string name="notif_assistant_default_title">Assistant FILANT225 · RELATION MG</string>
+    <string name="notif_assistant_important_title">Annonce importante · Assistant FILANT225</string>
+    <string name="notif_assistant_admin_inbox_title">%1$s · Assistant FILANT225</string>
+
+    <!-- Expiration automatique des publications (1 mois) -->
+    <string name="publication_expired_owner_title">Publication expirée</string>
+    <string name="publication_expired_reactivate_cta">Réactiver</string>
+    <string name="publication_expired_retire_cta">Retirer</string>
+    <string name="publication_expired_public_title">PUBLICATION HORS LIGNE</string>
+    <string name="publication_expired_delete_confirm_message">Voulez-vous supprimer définitivement cette publication ?</string>
+
+    <!-- Suppressions sécurisées & confirmations -->
+    <string name="cd_delete_item">Supprimer</string>
+    <string name="delete_dialog_title">Confirmer la suppression</string>
+    <string name="delete_confirm_cta">Supprimer</string>
+    <string name="delete_cancel_cta">Annuler</string>
+    <string name="admin_request_delete_dialog_title">Supprimer ce dossier partenaire ?</string>
+    <string name="admin_partner_delete_dialog_title">Supprimer définitivement ce partenaire ?</string>
+    <string name="admin_partner_delete_dialog_message">Voulez-vous supprimer « %1$s », son espace partenaire et ses publications associées ? Le compte utilisateur et le cumul de quota restent conservés.</string>
+    <string name="admin_payment_delete_dialog_title">Supprimer ce dossier de paiement ?</string>
+    <string name="admin_payment_delete_dialog_message">Voulez-vous supprimer définitivement ce paiement (%1$s) ?</string>
+    <string name="admin_form_field_delete_title">Supprimer ce champ ?</string>
+    <string name="admin_form_field_delete_message">Voulez-vous retirer le champ « %1$s » du formulaire ?</string>
+    <string name="admin_app_update_delete_title">Supprimer la mise à jour publiée ?</string>
+    <string name="admin_app_update_delete_message">Voulez-vous supprimer la configuration de mise à jour v%1$s actuellement en ligne ?</string>
+    <string name="admin_assistant_delete_thread_title">Supprimer cette discussion ?</string>
+    <string name="admin_assistant_delete_thread_message">Voulez-vous supprimer définitivement toute la discussion avec « %1$s » ? Son compte utilisateur reste intact.</string>
+    <string name="admin_assistant_delete_broadcast_title">Supprimer cette annonce ?</string>
+    <string name="admin_assistant_delete_broadcast_message">Voulez-vous supprimer cet élément de l\'historique des envois ?</string>
+    <string name="assistant_delete_msg_title">Supprimer ce message ?</string>
+    <string name="assistant_delete_msg_message">Voulez-vous supprimer définitivement ce message de la discussion ?</string>
+    <string name="assistant_delete_thread_title">Supprimer toute la discussion ?</string>
+    <string name="assistant_delete_thread_message">Voulez-vous supprimer définitivement toute votre discussion avec l\'administrateur dans l\'Assistant FILANT225 ?</string>
+    <string name="chat_delete_conversation_title">Supprimer cette conversation ?</string>
+    <string name="chat_delete_conversation_message">Voulez-vous supprimer définitivement cette conversation et tous ses messages ?</string>
+    <string name="partner_dossier_delete_title">Supprimer cet espace partenaire ?</string>
+    <string name="partner_dossier_delete_message">Voulez-vous supprimer définitivement « %1$s » et ses publications associées ? Votre compte utilisateur reste conservé.</string>
+    <string name="wallet_tx_delete_title">Supprimer cette ligne d\'historique ?</string>
+    <string name="wallet_tx_delete_message">Voulez-vous supprimer « %1$s » de l\'historique ? Votre solde actuel de portefeuille ne sera pas modifié.</string>
+
+    <!-- Conditions Générales d'Utilisation (CGU) -->
+    <string name="cgu_title">Bienvenue sur RELATION MG</string>
+    <string name="cgu_subtitle">Conditions Générales d\'Utilisation et de Mise en Relation</string>
+    <string name="cgu_badge">CONDITIONS OBLIGATOIRES</string>
+    <string name="cgu_intro">Avant d\'accéder à l\'application, merci de lire attentivement et d\'accepter nos conditions :</string>
+    <string name="cgu_section_1_title">1. Rôle de la plateforme RELATION MG</string>
+    <string name="cgu_section_1_body">RELATION MG est une plateforme numérique de recrutement, de mise en avant et de mise en relation directe. Nous recrutons, formons et présentons des travailleurs compétents, ainsi que des agents immobiliers, propriétaires d\'équipements et prestataires divers afin de faciliter l\'accès rapide à l\'emploi et aux services.</string>
+    <string name="cgu_section_2_title">2. Mise en relation directe entre utilisateurs</string>
+    <string name="cgu_section_2_body">L\'application permet aux utilisateurs d\'accéder directement aux coordonnées (téléphone, WhatsApp) des profils publiés. Une fois le contact établi, les discussions, la négociation des tarifs, la signature éventuelle d\'un contrat (travail, location, prestation) et l\'exécution des tâches se font directement et exclusivement entre les deux parties, en dehors de l\'application.</string>
+    <string name="cgu_section_3_title">3. Frais de service et absence de commission</string>
+    <string name="cgu_section_3_body">Les frais payés sur RELATION MG couvrent uniquement les frais techniques de visibilité, de publication ou de mise en relation. RELATION MG ne perçoit aucune commission sur les revenus générés par les utilisateurs et n\'intervient jamais dans les paiements, salaires, loyers ou accords financiers convenus entre le client et le prestataire.</string>
+    <string name="cgu_section_4_title">4. Responsabilité des parties</string>
+    <string name="cgu_section_4_body">RELATION MG agit uniquement en tant qu\'intermédiaire technique et n\'est pas partie aux accords conclus entre utilisateurs. En conséquence, RELATION MG décline toute responsabilité en cas de litige, de désaccord, de retard, d\'inexécution ou de dommage survenant lors des échanges ou de la réalisation d\'une prestation entre les parties.</string>
+    <string name="cgu_scroll_hint">Faites défiler jusqu\'en bas</string>
+    <string name="cgu_scroll_locked_banner">Faites défiler le texte jusqu\'en bas pour activer la case à cocher.</string>
+    <string name="cgu_scroll_unlocked_banner">Lecture complète confirmée. Vous pouvez cocher la case puis continuer.</string>
+    <string name="cgu_end_marker">— Fin des Conditions Générales d\'Utilisation —</string>
+    <string name="cgu_checkbox_label">J\'ai lu jusqu\'au bout et j\'accepte les Conditions Générales d\'Utilisation de RELATION MG.</string>
+    <string name="cgu_accept_cta">Accepter et continuer</string>
+
+    <!-- Gestion des pièces d'identité (Administration) -->
+    <string name="admin_tab_identity_submissions">Pièces d\'identité</string>
+    <string name="admin_identity_section_title">SOUMISSIONS DES PIÈCES D\'IDENTITÉ</string>
+    <string name="admin_identity_section_subtitle">Examinez les documents recto et verso en cliquant dessus pour les agrandir, puis validez ou refusez chaque dossier.</string>
+    <string name="admin_identity_empty">Aucune soumission de pièce d\'identité dans cette catégorie.</string>
+    <string name="admin_identity_filter_pending">En attente (%1$d)</string>
+    <string name="admin_identity_filter_verified">Validées (%1$d)</string>
+    <string name="admin_identity_filter_refused">Refusées (%1$d)</string>
+    <string name="admin_identity_filter_all">Toutes (%1$d)</string>
+    <string name="admin_identity_recto_label">Recto</string>
+    <string name="admin_identity_verso_label">Verso</string>
+    <string name="admin_identity_tap_to_zoom">Appuyer pour agrandir</string>
+    <string name="admin_identity_validate_cta">VALIDER</string>
+    <string name="admin_identity_validated_cta">VALIDÉ</string>
+    <string name="admin_identity_refuse_cta">REFUSER</string>
+    <string name="admin_identity_refusal_dialog_title">Refuser la pièce d\'identité</string>
+    <string name="admin_identity_refusal_reason_label">Motif du refus *</string>
+    <string name="admin_identity_refusal_reason_placeholder">Indiquez clairement pourquoi la pièce est refusée…</string>
+    <string name="admin_identity_refusal_error_empty">Veuillez indiquer un motif de refus (2 caractères minimum).</string>
+    <string name="admin_identity_refusal_confirm_cta">Confirmer le refus</string>
+    <string name="admin_identity_zoom_reset">100%</string>
+    <string name="cd_admin_identity_zoom_in">Zoomer</string>
+    <string name="cd_admin_identity_zoom_out">Dézoomer</string>
+
+    <!-- Code de sécurité (retours & chargement) -->
+    <string name="pin_save_failed">Impossible d\'enregistrer le code de sécurité. Veuillez réessayer.</string>
+    <string name="pin_processing_label">Traitement…</string>
+
+    <!-- Modification des descriptions des publications -->
+    <string name="cd_edit_publication_description">Modifier la description</string>
+    <string name="pub_edit_desc_title">Modifier la description</string>
+    <string name="pub_edit_desc_notice">Seuls la description et les textes descriptifs autorisés peuvent être modifiés. Le titre, les images et les informations principales restent inchangés.</string>
+    <string name="pub_edit_desc_save">Enregistrer</string>
+    <string name="pub_edit_desc_cancel">Annuler</string>
+    <string name="pub_edit_desc_saved">Description mise à jour avec succès.</string>
+    <string name="pub_edit_desc_error_required">Veuillez saisir une description d\'au moins 2 caractères.</string>
+    <string name="pub_edit_desc_error_max">Le texte dépasse la limite autorisée (%1$d caractères).</string>
+    <string name="pub_edit_desc_error_format">Impossible de modifier la description : %1$s</string>
+
+    <!-- Booster la publication -->
+    <string name="pub_boost_cta">BOOSTER LA PUBLICATION</string>
+    <string name="pub_boost_dialog_title">BOOSTER LA PUBLICATION</string>
+    <string name="pub_boost_dialog_subtitle">Choisissez une plateforme publicitaire. Votre image principale, le titre, la description et vos coordonnées sont préparés automatiquement.</string>
+    <string name="pub_boost_dialog_disclaimer">Après redirection, vous pourrez définir votre budget, votre audience et vos paramètres directement sur la plateforme choisie.</string>
+    <string name="pub_boost_platform_facebook">Facebook</string>
+    <string name="pub_boost_platform_facebook_sub">Meta Ads Manager / Promotion Facebook</string>
+    <string name="pub_boost_platform_instagram">Instagram</string>
+    <string name="pub_boost_platform_instagram_sub">Sponsorisation &amp; Meta Business</string>
+    <string name="pub_boost_platform_tiktok">TikTok</string>
+    <string name="pub_boost_platform_tiktok_sub">TikTok Ads Manager / Promote</string>
+    <string name="pub_boost_platform_google_ads">Google Ads</string>
+    <string name="pub_boost_platform_google_ads_sub">Campagnes Recherche &amp; Display</string>
+    <string name="pub_boost_platform_whatsapp">WhatsApp</string>
+    <string name="pub_boost_platform_whatsapp_sub">WhatsApp Business · Statut &amp; Chaînes</string>
+    <string name="pub_boost_share_creative_cta">Partager l\'image et le texte</string>
+    <string name="pub_boost_copied_msg">Informations de la publication copiées pour %1$s. Définissez votre budget et votre audience sur la plateforme.</string>
+    <string name="pub_boost_shared_msg">Image principale et informations prêtes. Sélectionnez l\'application souhaitée.</string>
+    <string name="pub_boost_no_browser">Aucun navigateur disponible pour ouvrir la plateforme publicitaire.</string>
+
+    <!-- Formulaire de demande de boostage & suivi -->
+    <string name="pub_boost_top_chip_cta">Booster</string>
+    <string name="pub_boost_dialog_subtitle_form">Choisissez la plateforme publicitaire souhaitée pour ouvrir votre formulaire de demande de boostage prérempli.</string>
+    <string name="boost_form_screen_title">Demande de boostage</string>
+    <string name="boost_form_platform_badge">Plateforme choisie : %1$s</string>
+    <string name="boost_form_publication_recap_title">Publication sélectionnée</string>
+    <string name="boost_form_duration_title">Durée du boostage *</string>
+    <string name="boost_form_duration_max_hint">Max : 1 mois (1 500 F CFA)</string>
+    <string name="boost_form_slider_hint">Faites glisser le curseur pour choisir la durée (jusqu\'à 1 mois maximum).</string>
+    <string name="boost_duration_3_days">3 jours : 200 F CFA</string>
+    <string name="boost_duration_1_week">1 semaine : 450 F CFA</string>
+    <string name="boost_duration_2_weeks">2 semaines : 800 F CFA</string>
+    <string name="boost_duration_1_month">1 mois : 1 500 F CFA</string>
+    <string name="boost_form_video_title">Vidéo supplémentaire (facultatif)</string>
+    <string name="boost_form_video_pick_cta">Ajouter une vidéo (facultatif)</string>
+    <string name="boost_form_video_change_cta">Changer la vidéo</string>
+    <string name="boost_form_video_remove_cta">Retirer</string>
+    <string name="boost_form_video_hint">Vidéo courte facultative (max 650 Ko pour l\'envoi direct à l\'administrateur).</string>
+    <string name="boost_form_video_too_large">Cette vidéo est trop volumineuse (max 650 Ko). Choisissez une vidéo plus courte ou envoyez sans vidéo.</string>
+    <string name="boost_form_video_read_error">Impossible de lire cette vidéo.</string>
+    <string name="boost_form_contact_title">Numéro de contact *</string>
+    <string name="boost_form_contact_my_number">Mon numéro</string>
+    <string name="boost_form_contact_other_number">Autre numéro</string>
+    <string name="boost_form_contact_other_placeholder">Saisissez le numéro de contact</string>
+    <string name="boost_form_contact_error">Veuillez sélectionner ou saisir un numéro de contact valide (8 chiffres minimum).</string>
+    <string name="boost_form_website_label">Lien du site web (facultatif)</string>
+    <string name="boost_form_website_placeholder">https://www.exemple.com</string>
+    <string name="boost_form_website_error">Veuillez saisir un lien valide commençant par http:// ou https://.</string>
+    <string name="boost_form_submit_cta">ENVOYER À L\'ASSISTANT FILANT225</string>
+    <string name="boost_recap_dialog_title">Confirmer la demande de boostage</string>
+    <string name="boost_recap_dialog_subtitle">Vérifiez le récapitulatif ci-dessous avant d\'accéder au paiement de %1$d F CFA.</string>
+    <string name="boost_recap_confirm_cta">Confirmer et payer</string>
+    <string name="boost_pay_title">Paiement du boostage</string>
+    <string name="boost_pay_badge">BOOSTAGE PUBLICATION · %1$s</string>
+    <string name="boost_pay_secure_note">Vous serez redirigé vers Wave pour régler %1$d F CFA.</string>
+    <string name="boost_wave_submitted_msg">Demande de boostage envoyée à l\'Assistant FILANT225 ! Finalisez le paiement Wave de %1$d F CFA.</string>
+    <string name="boost_wallet_submitted_msg">Paiement de %1$d F CFA effectué par portefeuille ! Votre demande de boostage a été transmise à l\'Assistant FILANT225.</string>
+
+    <!-- Administration : Boostage des publications -->
+    <string name="admin_tab_boosts">BOOSTAGE DES PUBLICATIONS</string>
+    <string name="admin_boosts_title">BOOSTAGE DES PUBLICATIONS</string>
+    <string name="admin_boosts_subtitle">Consultez les demandes reçues, démarrez le boostage sur la plateforme choisie puis validez avec le lien final de la publication boostée.</string>
+    <string name="admin_boosts_empty">Aucune demande de boostage pour le moment.</string>
+    <string name="admin_boosts_status_pending">EN ATTENTE</string>
+    <string name="admin_boosts_status_in_progress">BOOSTAGE EN COURS</string>
+    <string name="admin_boosts_status_completed">BOOSTAGE TERMINÉ</string>
+    <string name="admin_boosts_mark_in_progress_cta">METTRE EN COURS</string>
+    <string name="admin_boosts_open_platform_cta">OUVRIR LA PLATEFORME</string>
+    <string name="admin_boosts_complete_cta">VALIDER &amp; ENVOYER LE LIEN</string>
+    <string name="admin_boosts_play_video_cta">Lire la vidéo jointe</string>
+    <string name="admin_boosts_video_loading">Chargement de la vidéo…</string>
+    <string name="admin_boosts_video_missing">Vidéo indisponible ou déjà supprimée.</string>
+    <string name="admin_boosts_no_video_app">Aucune application disponible pour lire cette vidéo.</string>
+    <string name="admin_boosts_view_details_cta">Voir toutes les infos</string>
+    <string name="admin_boosts_copy_all_cta">Copier toutes les infos</string>
+    <string name="admin_boosts_copied_toast">Toutes les informations du boostage ont été copiées.</string>
+    <string name="admin_boosts_download_image_cta">Télécharger l\'image</string>
+    <string name="admin_boosts_image_saved_toast">Image enregistrée (%1$s).</string>
+    <string name="admin_boosts_image_save_error_toast">Impossible d\'enregistrer l\'image.</string>
+    <string name="admin_boosts_image_zoom_hint">Touchez l\'image pour l\'agrandir</string>
+    <string name="admin_boosts_detail_dialog_title">Détails complets du boostage</string>
+    <string name="cd_boost_enlarge_image">Agrandir l\'image de la publication</string>
+    <string name="admin_boosts_complete_dialog_title">Finaliser le boostage</string>
+    <string name="admin_boosts_complete_dialog_desc">Collez le lien final de la publication boostée. Ce lien obligatoire sera envoyé à l\'utilisateur dans l\'Assistant FILANT225.</string>
+    <string name="admin_boosts_url_label">Lien de la publication boostée *</string>
+    <string name="admin_boosts_url_placeholder">https://…</string>
+    <string name="admin_boosts_url_error">Veuillez saisir un lien URL valide (ex. : https://…).</string>
+    <string name="admin_boosts_complete_confirm_cta">Confirmer et notifier</string>
+    <string name="admin_boosts_delete_title">Supprimer cette demande de boostage ?</string>
+    <string name="admin_boosts_delete_message">Voulez-vous supprimer définitivement cette demande de boostage (« %1$s ») et sa vidéo éventuelle ?</string>
+    <string name="admin_boosts_in_progress_toast">Statut mis à jour : BOOSTAGE EN COURS.</string>
+    <string name="admin_boosts_completed_toast">Boostage validé et lien envoyé à l\'utilisateur !</string>
+
+    <!-- Assistant FILANT225 : Suivi du boostage -->
+    <string name="assistant_boost_badge_in_progress">BOOSTAGE EN COURS</string>
+    <string name="assistant_boost_badge_completed">BOOSTAGE TERMINÉ</string>
+    <string name="assistant_boost_track_cta">Suivi du boostage</string>
+    <string name="assistant_boost_view_link_cta">Voir la publication boostée</string>
+    <string name="assistant_boost_tracking_title">Suivi de votre boostage</string>
+    <string name="assistant_boost_link_open_error">Impossible d\'ouvrir le lien de la publication boostée.</string>
+
+    <!-- Gestion des paiements refusés (Admin & Assistant FILANT225) -->
+    <string name="admin_payment_refuse_dialog_title">Refuser le paiement</string>
+    <string name="admin_payment_refuse_dialog_subtitle">Choisissez ou saisissez la raison du refus. L\'utilisateur recevra le statut « PAIEMENT INVALIDE – VEUILLEZ RÉESSAYER » avec les options Modifier et Réessayer le paiement.</string>
+    <string name="admin_payment_refuse_reason_label">Raison du refus du paiement *</string>
+    <string name="admin_payment_refuse_reason_placeholder">Expliquez clairement pourquoi ce paiement est invalide…</string>
+    <string name="admin_payment_refuse_error_empty">Veuillez indiquer une raison de refus (2 caractères minimum).</string>
+    <string name="admin_payment_refuse_confirm_cta">Refuser &amp; notifier</string>
+    <string name="admin_boosts_reject_payment_cta">REFUSER PAIEMENT</string>
+    <string name="admin_boosts_status_rejected">PAIEMENT REFUSÉ</string>
+    <string name="admin_boosts_filter_rejected">Refusés</string>
+    <string name="admin_boosts_rejected_toast">Paiement refusé et notification envoyée à l\'utilisateur.</string>
+    <string name="payment_invalid_status_banner">PAIEMENT INVALIDE – VEUILLEZ RÉESSAYER</string>
+    <string name="payment_invalid_reason_format">Raison du refus : %1$s</string>
+    <string name="payment_invalid_amount_format">Montant du dossier : %1$s</string>
+    <string name="payment_invalid_edit_cta">MODIFIER</string>
+    <string name="payment_invalid_retry_cta">RÉESSAYER LE PAIEMENT</string>
+    <string name="payment_dossier_status_resubmitted">NOUVEAU PAIEMENT ENVOYÉ – EN ATTENTE DE VALIDATION</string>
+    <string name="payment_dossier_status_confirmed">PAIEMENT CONFIRMÉ – EN COURS DE TRAITEMENT</string>
+    <string name="payment_dossier_status_completed">DOSSIER VALIDÉ</string>
+    <string name="boost_form_rejected_banner_title">Paiement refusé – Modification du dossier</string>
+    <string name="boost_form_rejected_banner_desc">Corrigez vos informations si besoin puis confirmez votre nouveau paiement. Les détails principaux de la publication sont conservés.</string>
+    <string name="boost_form_video_kept_hint">Vidéo précédente conservée</string>
+    <string name="payment_dossier_unavailable_toast">Ce dossier ou cette publication n\'est plus disponible.</string>
+
+    <!-- Mise à jour de l'application : QR Code & sélection d'APK installable -->
+    <string name="cd_app_update_qr">Afficher le QR code de téléchargement de l\'application</string>
+    <string name="app_update_qr_dialog_title">QR CODE DE L\'APPLICATION</string>
+    <string name="app_update_qr_dialog_subtitle">Scannez ce QR code avec un autre téléphone pour récupérer et installer l\'application.</string>
+    <string name="app_update_qr_install_label">INSTALLER</string>
+    <string name="app_update_qr_empty">Aucun APK enregistré par l\'administrateur pour le moment.</string>
+    <string name="app_update_qr_close">Fermer</string>
+    <string name="admin_apk_picker_title">Fichier APK installable (.apk)</string>
+    <string name="admin_apk_picker_button">Sélectionner un APK (.apk)</string>
+    <string name="admin_apk_picker_change_button">Changer l\'APK (.apk)</string>
+    <string name="admin_apk_picker_hint">Sélectionnez uniquement un fichier .apk simple et installable depuis ce téléphone.</string>
+    <string name="admin_apk_invalid_error">Veuillez sélectionner uniquement un fichier APK simple et installable (.apk).</string>
+    <string name="admin_apk_uploading_progress">Enregistrement de l\'APK… %1$d %%</string>
+    <string name="admin_apk_saved_label">APK enregistré : %1$s</string>
+    <string name="admin_apk_upload_stage_default">Téléversement sécurisé vers Cloud Storage…</string>
+    <string name="admin_apk_upload_bytes_progress">%1$s / %2$s</string>
+    <string name="admin_apk_hosted_link_active">Lien permanent hébergé : actif (QR code et INSTALLER synchronisés)</string>
+    <string name="admin_apk_url_label_with_file">Lien permanent HTTPS (généré automatiquement à l\'enregistrement)</string>
+    <string name="admin_apk_auto_permanent_link_hint">Le lien permanent sera créé et vérifié automatiquement après téléversement sur Cloud Storage.</string>
+</resources>
+

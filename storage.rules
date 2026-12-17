@@ -1,0 +1,25 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isVerifiedAdmin() {
+      return request.auth != null &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'filantmael225@gmail.com';
+    }
+
+    // Hébergement permanent des APK simples et installables de RELATION MG :
+    // - Lecture publique HTTPS pour permettre le téléchargement direct via QR code depuis tout téléphone
+    // - Création/mise à jour réservées uniquement à l'administrateur vérifié (.apk <= 250 Mo)
+    match /app_releases/{releaseId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isVerifiedAdmin() &&
+                               fileName.matches('^.*\\.[aA][pP][kK]$') &&
+                               request.resource != null &&
+                               request.resource.size > 1024 &&
+                               request.resource.size <= 262144000 &&
+                               request.resource.contentType == 'application/vnd.android.package-archive';
+      allow delete: if isVerifiedAdmin();
+    }
+  }
+}

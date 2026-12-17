@@ -1,0 +1,2645 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalFutureExpiration(data) {
+      let pub = data.get('publishedAt', null);
+      let exp = data.get('expiresAt', null);
+      return (pub == null || isValidTimestamp(pub)) &&
+             (exp == null || exp is timestamp);
+    }
+
+    function isExpiredPublicationDoc(data) {
+      let exp = data.get('expiresAt', null);
+      let pub = data.get('publishedAt', null);
+      let cre = data.get('createdAt', null);
+      return data.visibility == 'public' && (
+        (exp is timestamp && request.time >= exp) ||
+        (exp == null && (
+          (pub is timestamp && request.time >= pub + duration.value(28, 'd')) ||
+          (pub == null && cre is timestamp && request.time >= cre + duration.value(28, 'd'))
+        ))
+      );
+    }
+
+    // Entity validators
+    function isValidPhoneId(phoneId) {
+      return phoneId is string && phoneId.matches('^[0-9]{8,15}$');
+    }
+
+    function isValidSha256(hash) {
+      return hash is string && hash.matches('^[a-f0-9]{64}$');
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.nom is string && data.nom.size() >= 2 && data.nom.size() <= 100 &&
+             data.ville is string && data.ville.size() >= 2 && data.ville.size() <= 100 &&
+             (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30)) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 160)) &&
+             (!('phoneNormalized' in data) || (data.phoneNormalized is string && (data.phoneNormalized == '' || isValidPhoneId(data.phoneNormalized)))) &&
+             (!('isAccountBound' in data) || data.isAccountBound is bool) &&
+             (!('selfiePhotoBase64' in data) || (data.selfiePhotoBase64 is string && data.selfiePhotoBase64.size() <= 350000)) &&
+             (!('idDocTypes' in data) || (data.idDocTypes is list && data.idDocTypes.size() <= 4)) &&
+             (!('idRectoBase64' in data) || (data.idRectoBase64 is string && data.idRectoBase64.size() <= 350000)) &&
+             (!('idVersoBase64' in data) || (data.idVersoBase64 is string && data.idVersoBase64.size() <= 350000)) &&
+             (!('idTermsAccepted' in data) || data.idTermsAccepted is bool) &&
+             (!('idVerified' in data) || data.idVerified is bool) &&
+             (!('idStatus' in data) || data.idStatus in ['', 'EN ATTENTE DE VALIDATION', 'VALIDÉ', 'REFUSÉ']) &&
+             (!('idRejectionReason' in data) || (data.idRejectionReason is string && data.idRejectionReason.size() <= 400)) &&
+             (!('idReviewedBy' in data) || (data.idReviewedBy is string && data.idReviewedBy.size() <= 128)) &&
+             (!('idReviewedAt' in data) || data.idReviewedAt == null || isValidTimestamp(data.idReviewedAt)) &&
+             (!('fcmToken' in data) || (data.fcmToken is string && data.fcmToken.size() <= 512)) &&
+             (!('cguVersion' in data) || (data.cguVersion is int && data.cguVersion >= 0 && data.cguVersion <= 1000000)) &&
+             (!('cguAcceptedAt' in data) || data.cguAcceptedAt == null || isValidTimestamp(data.cguAcceptedAt)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserIdentitySubmitOrUnchanged(incomingData, existingData) {
+      let idFields = [
+        'idDocTypes', 'idRectoBase64', 'idVersoBase64',
+        'idTermsAccepted', 'idVerified', 'idStatus',
+        'idRejectionReason', 'idReviewedBy', 'idReviewedAt'
+      ];
+      return !incomingData.diff(existingData).affectedKeys().hasAny(idFields) || (
+        existingData.get('idStatus', '') != 'VALIDÉ' &&
+        incomingData.get('idVerified', false) == false &&
+        incomingData.get('idStatus', '') == 'EN ATTENTE DE VALIDATION' &&
+        incomingData.get('idRejectionReason', '') == '' &&
+        incomingData.get('idReviewedBy', '') == '' &&
+        incomingData.get('idReviewedAt', null) == null &&
+        incomingData.get('idTermsAccepted', false) == true &&
+        incomingData.get('idDocTypes', []).size() >= 1 &&
+        incomingData.get('idRectoBase64', '').size() >= 1 &&
+        incomingData.get('idVersoBase64', '').size() >= 1
+      );
+    }
+
+    function isValidBoundUserCreation(data) {
+      return !('isAccountBound' in data) || data.isAccountBound == false || (
+        data.isAccountBound == true &&
+        'email' in data && data.email is string && data.email.size() >= 5 &&
+        (!('email' in request.auth.token) || request.auth.token.email == null || data.email == request.auth.token.email.lower()) &&
+        'phoneNormalized' in data && isValidPhoneId(data.phoneNormalized) &&
+        existsAfter(/databases/$(database)/documents/phone_bindings/$(data.phoneNormalized)) &&
+        getAfter(/databases/$(database)/documents/phone_bindings/$(data.phoneNormalized)).data.ownerUid == request.auth.uid
+      );
+    }
+
+    function isValidModerationFields(data) {
+      let rr = data.get('rejectionReason', '');
+      let rm = data.get('rejectionMessage', '');
+      let vb = data.get('validatedBy', '');
+      return data.get('moderationStatus', 'EN_ATTENTE_VALIDATION') in ['EN_ATTENTE_PAIEMENT', 'EN_ATTENTE_VALIDATION', 'ACCEPTEE', 'REFUSEE'] &&
+             rr is string && rr.size() <= 200 &&
+             rm is string && rm.size() <= 1000 &&
+             vb is string && vb.size() <= 128;
+    }
+
+    function isValidAssociatedPartnerFields(data) {
+      let pid = data.get('associatedPartnerId', '');
+      let pnm = data.get('associatedPartnerName', '');
+      let plg = data.get('associatedPartnerLogo', '');
+      let loc = data.get('locationLink', '');
+      let soc = data.get('socialLink', '');
+      return pid is string && pid.size() <= 128 &&
+             pnm is string && pnm.size() <= 140 &&
+             plg is string && plg.size() <= 350000 &&
+             loc is string && loc.size() <= 500 &&
+             soc is string && soc.size() <= 500;
+    }
+
+    function isValidProvider(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.visibility in ['pending_validation', 'public', 'rejected'] &&
+             isValidModerationFields(data) &&
+             isValidAssociatedPartnerFields(data) &&
+             (!('walletDebitTxId' in data) || (data.walletDebitTxId is string && data.walletDebitTxId.size() <= 140)) &&
+             (!('targetType' in data) || data.targetType in ['', 'SELF', 'RELATIVE']) &&
+             (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 30)) &&
+             (!('ownerPhone' in data) || (data.ownerPhone is string && data.ownerPhone.size() <= 30)) &&
+             (!('whatsappNumber' in data) || (data.whatsappNumber is string && data.whatsappNumber.size() <= 30)) &&
+             (!('whatsappSource' in data) || data.whatsappSource in ['', 'MY_NUMBER', 'RELATIVE_NUMBER']) &&
+             (!('showWhatsapp' in data) || data.showWhatsapp is bool) &&
+             (!('totalFee' in data) || (data.totalFee is int && (
+               (data.totalFee == 290 && !('showWhatsapp' in data && data.showWhatsapp == true)) ||
+               (data.totalFee == 480 && 'showWhatsapp' in data && data.showWhatsapp == true)
+             ))) &&
+             (data.get('targetType', '') != 'RELATIVE' || ('contactPhone' in data && data.contactPhone is string && data.contactPhone.size() >= 8)) &&
+             (data.get('targetType', '') != 'RELATIVE' || data.get('showWhatsapp', false) == false || data.get('whatsappSource', '') != 'RELATIVE_NUMBER' || ('whatsappNumber' in data && data.whatsappNumber is string && data.whatsappNumber.size() >= 8)) &&
+             data.nom is string && data.nom.size() >= 2 && data.nom.size() <= 100 &&
+             data.ville is string && data.ville.size() >= 2 && data.ville.size() <= 100 &&
+             data.domaine is string && data.domaine.size() >= 1 && data.domaine.size() <= 120 &&
+             data.metier is string && data.metier.size() >= 2 && data.metier.size() <= 200 &&
+             data.experience is string && data.experience.size() <= 80 &&
+             data.dispo is string && data.dispo.size() >= 1 && data.dispo.size() <= 120 &&
+             data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 150 &&
+             data.presentation is string && data.presentation.size() >= 2 && data.presentation.size() <= 1500 &&
+             data.opportunite is string && data.opportunite.size() <= 1000 &&
+             data.photoDataList is list && data.photoDataList.size() >= 1 && data.photoDataList.size() <= 3 &&
+             (data.photoDataList[0] is string && data.photoDataList[0].size() >= 10 && data.photoDataList[0].size() <= 350000) &&
+             data.isOnline is bool &&
+             isValidOptionalFutureExpiration(data) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBoutiqueListing(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 100 &&
+             data.visibility in ['pending_validation', 'public', 'rejected'] &&
+             isValidModerationFields(data) &&
+             isValidAssociatedPartnerFields(data) &&
+             (!('walletDebitTxId' in data) || (data.walletDebitTxId is string && data.walletDebitTxId.size() <= 140)) &&
+             data.category in ['AFFICHES', 'LOCATION', 'VENTE', 'IMMOBILIER', 'RESIDENCE', 'HOTEL', 'RESTAURANT'] &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 1500 &&
+             data.priceText is string && data.priceText.size() <= 160 &&
+             data.propertyType is string && data.propertyType.size() <= 80 &&
+             data.transactionType in ['', 'A_LOUER', 'A_VENDRE'] &&
+             data.location is string && data.location.size() <= 160 &&
+             (!('hasPassage' in data) || data.hasPassage is bool) &&
+             (!('passagePrice' in data) || (data.passagePrice is string && data.passagePrice.size() <= 80)) &&
+             (!('hasJournee' in data) || data.hasJournee is bool) &&
+             (!('journeePrice' in data) || (data.journeePrice is string && data.journeePrice.size() <= 80)) &&
+             (!('servicesInfo' in data) || (data.servicesInfo is string && data.servicesInfo.size() <= 1000)) &&
+             data.contactPhone is string && data.contactPhone.size() >= 8 && data.contactPhone.size() <= 30 &&
+             data.showWhatsapp is bool &&
+             ((data.showWhatsapp == true && data.totalFee == 340) ||
+              (data.showWhatsapp == false && data.totalFee == 150)) &&
+             data.photoDataList is list &&
+             data.photoDataList.size() >= 1 &&
+             data.photoDataList.size() <= 3 &&
+             (data.photoDataList.size() <= 2 || data.category in ['IMMOBILIER', 'RESIDENCE', 'HOTEL', 'RESTAURANT']) &&
+             data.photoDataList[0] is string &&
+             data.photoDataList[0].size() >= 10 &&
+             data.photoDataList[0].size() <= 350000 &&
+             (data.category in ['AFFICHES', 'RESIDENCE', 'HOTEL'] || data.priceText.size() >= 1) &&
+             (data.category != 'IMMOBILIER' || (
+               data.propertyType.size() >= 2 &&
+               data.transactionType in ['A_LOUER', 'A_VENDRE'] &&
+               data.location.size() >= 2
+             )) &&
+             (!(data.category in ['RESIDENCE', 'HOTEL']) || data.location.size() >= 2) &&
+             (data.get('hasPassage', false) == false || ('passagePrice' in data && data.passagePrice.size() >= 1)) &&
+             (data.get('hasJournee', false) == false || ('journeePrice' in data && data.journeePrice.size() >= 1)) &&
+             (data.category != 'HOTEL' || ('servicesInfo' in data && data.servicesInfo.size() >= 2)) &&
+             isValidOptionalFutureExpiration(data) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversation(data) {
+      return data.participantUids is list && data.participantUids.size() == 2 &&
+             data.visitorUid is string && data.visitorUid.size() >= 1 && data.visitorUid.size() <= 128 &&
+             data.workerUid is string && data.workerUid.size() >= 1 && data.workerUid.size() <= 128 &&
+             data.visitorUid != data.workerUid &&
+             data.visitorUid in data.participantUids &&
+             data.workerUid in data.participantUids &&
+             data.visitorName is string && data.visitorName.size() >= 1 && data.visitorName.size() <= 100 &&
+             data.workerName is string && data.workerName.size() >= 1 && data.workerName.size() <= 100 &&
+             data.providerId is string && isValidId(data.providerId) &&
+             data.providerService is string && data.providerService.size() >= 1 && data.providerService.size() <= 200 &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 1500 &&
+             data.lastSenderUid is string && data.lastSenderUid.size() >= 1 && data.lastSenderUid.size() <= 128 &&
+             data.lastSenderUid in data.participantUids &&
+             data.lastSenderName is string && data.lastSenderName.size() >= 1 && data.lastSenderName.size() <= 100 &&
+             data.unreadByUid is string && data.unreadByUid.size() <= 128 &&
+             (data.unreadByUid == '' || data.unreadByUid in data.participantUids) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data) {
+      return data.participantUids is list && data.participantUids.size() == 2 &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderUid in data.participantUids &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 100 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 1500 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 1. Private User Profile (PII isolated to owner; Admin can review ID submissions)
+    match /users/{userId} {
+      allow get, list: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'nom', 'ville', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nom', 'ville', 'whatsapp',
+                         'email', 'phoneNormalized', 'isAccountBound',
+                         'selfiePhotoBase64', 'idDocTypes', 'idRectoBase64', 'idVersoBase64',
+                         'idTermsAccepted', 'idVerified', 'idStatus',
+                         'idRejectionReason', 'idReviewedBy', 'idReviewedAt',
+                         'fcmToken', 'cguVersion', 'cguAcceptedAt',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming()) &&
+                       isValidBoundUserCreation(incoming()) &&
+                       incoming().get('idVerified', false) == false &&
+                       incoming().get('idStatus', '') in ['', 'EN ATTENTE DE VALIDATION'] &&
+                       incoming().get('idRejectionReason', '') == '' &&
+                       incoming().get('idReviewedBy', '') == '' &&
+                       incoming().get('idReviewedAt', null) == null;
+
+      allow update: if (
+                       isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       (
+                         existing().get('isAccountBound', false) == false ||
+                         (
+                           incoming().get('isAccountBound', false) == true &&
+                           incoming().get('email', '') == existing().get('email', '') &&
+                           incoming().get('phoneNormalized', '') == existing().get('phoneNormalized', '') &&
+                           incoming().get('whatsapp', '') == existing().get('whatsapp', '')
+                         )
+                       ) &&
+                       (
+                         existing().get('isAccountBound', false) == true ||
+                         isValidBoundUserCreation(incoming())
+                       ) &&
+                       isValidUserIdentitySubmitOrUnchanged(incoming(), existing()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'nom', 'ville', 'whatsapp',
+                         'email', 'phoneNormalized', 'isAccountBound',
+                         'selfiePhotoBase64', 'idDocTypes', 'idRectoBase64', 'idVersoBase64',
+                         'idTermsAccepted', 'idVerified', 'idStatus',
+                         'idRejectionReason', 'idReviewedBy', 'idReviewedAt',
+                         'fcmToken', 'cguVersion', 'cguAcceptedAt',
+                         'updatedAt'
+                       ])
+                     ) || (
+                       isAdmin() &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'idVerified', 'idStatus', 'idRejectionReason',
+                         'idReviewedBy', 'idReviewedAt', 'updatedAt'
+                       ]) &&
+                       incoming().idReviewedBy == request.auth.uid &&
+                       isValidTimestamp(incoming().idReviewedAt) &&
+                       (
+                         (incoming().idStatus == 'VALIDÉ' &&
+                          incoming().idVerified == true &&
+                          incoming().get('idRejectionReason', '') == '') ||
+                         (incoming().idStatus == 'REFUSÉ' &&
+                          incoming().idVerified == false &&
+                          incoming().get('idRejectionReason', '').size() >= 2)
+                       )
+                     );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+      match /hidden_conversations/{conversationId} {
+        allow get, list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+
+        allow create, update: if isSignedIn() &&
+                                 isValidId(userId) &&
+                                 isValidId(conversationId) &&
+                                 request.auth.uid == userId &&
+                                 incoming().keys().hasAll(['conversationId', 'fingerprint', 'updatedAt']) &&
+                                 incoming().keys().hasOnly(['conversationId', 'fingerprint', 'updatedAt']) &&
+                                 incoming().conversationId == conversationId &&
+                                 incoming().fingerprint is string &&
+                                 incoming().fingerprint.size() <= 1700 &&
+                                 isValidTimestamp(incoming().updatedAt);
+
+        allow delete: if isSignedIn() && isValidId(userId) && isValidId(conversationId) && request.auth.uid == userId;
+      }
+    }
+
+    // 1b. Immutable Phone <-> Account Uniqueness Index (no raw name/email PII)
+    match /phone_bindings/{phoneId} {
+      allow get: if isSignedIn() && isValidPhoneId(phoneId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidPhoneId(phoneId) &&
+                       incoming().keys().hasAll(['phoneNormalized', 'ownerUid', 'emailHash', 'createdAt']) &&
+                       incoming().keys().hasOnly(['phoneNormalized', 'ownerUid', 'emailHash', 'createdAt']) &&
+                       incoming().phoneNormalized == phoneId &&
+                       incoming().ownerUid == request.auth.uid &&
+                       isValidSha256(incoming().emailHash) &&
+                       isValidTimestamp(incoming().createdAt);
+
+      allow update, delete: if false;
+    }
+
+    // 1c. Immutable Email Hash <-> Account Uniqueness Index (zero PII)
+    match /email_bindings/{emailHash} {
+      allow get: if isSignedIn() && isValidSha256(emailHash);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidSha256(emailHash) &&
+                       incoming().keys().hasAll(['emailHash', 'ownerUid', 'createdAt']) &&
+                       incoming().keys().hasOnly(['emailHash', 'ownerUid', 'createdAt']) &&
+                       incoming().emailHash == emailHash &&
+                       incoming().ownerUid == request.auth.uid &&
+                       isValidTimestamp(incoming().createdAt);
+
+      allow update, delete: if false;
+    }
+
+    // 2. Public Service Providers Directory
+    match /providers/{providerId} {
+      allow get: if isSignedIn() && isValidId(providerId) &&
+                    (isAdmin() || (resource != null && (existing().visibility == 'public' || existing().ownerUid == request.auth.uid)));
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'public' || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(providerId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().rejectionReason == '' &&
+                       incoming().rejectionMessage == '' &&
+                       (
+                         (
+                           incoming().visibility == 'pending_validation' &&
+                           incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                           incoming().validatedBy == ''
+                         ) ||
+                         (
+                           incoming().visibility == 'public' &&
+                           incoming().moderationStatus == 'ACCEPTEE' &&
+                           incoming().validatedBy == 'AUTO_WALLET' &&
+                           ('walletDebitTxId' in incoming()) &&
+                           isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'PROVIDER', providerId, incoming().get('totalFee', 290))
+                         )
+                       ) &&
+                       (
+                         incoming().get('targetType', '') != 'SELF' ||
+                         (
+                           !exists(/databases/$(database)/documents/worker_self_registrations/$(request.auth.uid)) &&
+                           existsAfter(/databases/$(database)/documents/worker_self_registrations/$(request.auth.uid)) &&
+                           getAfter(/databases/$(database)/documents/worker_self_registrations/$(request.auth.uid)).data.ownerUid == request.auth.uid &&
+                           getAfter(/databases/$(database)/documents/worker_self_registrations/$(request.auth.uid)).data.providerId == providerId
+                         )
+                       ) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy',
+                         'nom', 'ville', 'domaine', 'metier',
+                         'experience', 'dispo', 'zone', 'presentation', 'opportunite',
+                         'photoDataList', 'isOnline', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                         'targetType', 'contactPhone', 'ownerPhone', 'whatsappNumber', 'whatsappSource', 'showWhatsapp', 'totalFee',
+                         'nom', 'ville', 'domaine', 'metier',
+                         'experience', 'dispo', 'zone', 'presentation', 'opportunite',
+                         'photoDataList', 'associatedPartnerId', 'associatedPartnerName',
+                         'associatedPartnerLogo', 'locationLink', 'socialLink',
+                         'isOnline', 'publishedAt', 'expiresAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProvider(incoming());
+
+      allow update: if isValidId(providerId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           isValidModerationFields(incoming()) &&
+                           isValidOptionalFutureExpiration(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'visibility', 'moderationStatus', 'rejectionReason',
+                             'rejectionMessage', 'validatedBy', 'publishedAt', 'expiresAt', 'updatedAt'
+                           ]) &&
+                           (
+                             (
+                               incoming().visibility == 'public' &&
+                               incoming().moderationStatus == 'ACCEPTEE' &&
+                               incoming().rejectionReason == '' &&
+                               incoming().rejectionMessage == ''
+                             ) ||
+                             (
+                               incoming().visibility == 'rejected' &&
+                               incoming().moderationStatus == 'REFUSEE' &&
+                               incoming().rejectionReason.size() >= 2 &&
+                               incoming().rejectionMessage.size() >= 2
+                             )
+                           )
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().get('targetType', '') == existing().get('targetType', '') &&
+                           (
+                             existing().get('targetType', '') != 'SELF' ||
+                             (
+                               incoming().nom == existing().nom &&
+                               incoming().ville == existing().ville &&
+                               incoming().get('contactPhone', '') == existing().get('contactPhone', '')
+                             )
+                           ) &&
+                           (
+                             (
+                               incoming().visibility == existing().visibility &&
+                               incoming().get('moderationStatus', 'ACCEPTEE') == existing().get('moderationStatus', 'ACCEPTEE') &&
+                               incoming().get('showWhatsapp', false) == existing().get('showWhatsapp', false) &&
+                               incoming().get('totalFee', 290) == existing().get('totalFee', 290) &&
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'nom', 'ville', 'contactPhone', 'domaine', 'metier', 'experience', 'dispo',
+                                 'zone', 'presentation', 'opportunite', 'photoDataList',
+                                 'associatedPartnerId', 'associatedPartnerName',
+                                 'associatedPartnerLogo', 'locationLink', 'socialLink',
+                                 'isOnline', 'updatedAt'
+                               ])
+                             ) ||
+                             (
+                               (existing().visibility == 'rejected' || isExpiredPublicationDoc(existing())) &&
+                               incoming().rejectionReason == '' &&
+                               incoming().rejectionMessage == '' &&
+                               (
+                                 (
+                                   incoming().visibility == 'pending_validation' &&
+                                   incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                                   incoming().validatedBy == ''
+                                 ) ||
+                                 (
+                                   incoming().visibility == 'public' &&
+                                   incoming().moderationStatus == 'ACCEPTEE' &&
+                                   incoming().validatedBy == 'AUTO_WALLET' &&
+                                   ('walletDebitTxId' in incoming()) &&
+                                   isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'PROVIDER', providerId, incoming().get('totalFee', 290))
+                                 )
+                               ) &&
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'visibility', 'moderationStatus', 'rejectionReason',
+                                 'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                                 'nom', 'ville', 'contactPhone', 'ownerPhone', 'whatsappNumber', 'whatsappSource', 'showWhatsapp', 'totalFee', 'domaine',
+                                 'metier', 'experience', 'dispo', 'zone', 'presentation',
+                                 'opportunite', 'photoDataList', 'associatedPartnerId',
+                                 'associatedPartnerName', 'associatedPartnerLogo',
+                                 'locationLink', 'socialLink', 'isOnline', 'publishedAt', 'expiresAt', 'updatedAt'
+                               ])
+                             )
+                           ) &&
+                           isValidProvider(incoming())
+                         )
+                       );
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(providerId) && existing().ownerUid == request.auth.uid);
+    }
+
+    // 2b. Public Boutique de Publication Announcements
+    match /boutique_listings/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId) &&
+                    (isAdmin() || (resource != null && (existing().visibility == 'public' || existing().ownerUid == request.auth.uid)));
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'public' || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(listingId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().rejectionReason == '' &&
+                       incoming().rejectionMessage == '' &&
+                       (
+                         (
+                           incoming().visibility == 'pending_validation' &&
+                           incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                           incoming().validatedBy == ''
+                         ) ||
+                         (
+                           incoming().visibility == 'public' &&
+                           incoming().moderationStatus == 'ACCEPTEE' &&
+                           incoming().validatedBy == 'AUTO_WALLET' &&
+                           ('walletDebitTxId' in incoming()) &&
+                           isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'BOUTIQUE', listingId, incoming().totalFee)
+                         )
+                       ) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'ownerName', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy',
+                         'category', 'title', 'description', 'priceText', 'propertyType',
+                         'transactionType', 'location', 'contactPhone', 'showWhatsapp',
+                         'totalFee', 'photoDataList', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'ownerName', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                         'category', 'title', 'description', 'priceText', 'propertyType',
+                         'transactionType', 'location', 'hasPassage', 'passagePrice',
+                         'hasJournee', 'journeePrice', 'servicesInfo', 'contactPhone',
+                         'showWhatsapp', 'totalFee', 'photoDataList',
+                         'associatedPartnerId', 'associatedPartnerName', 'associatedPartnerLogo',
+                         'locationLink', 'socialLink', 'publishedAt', 'expiresAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBoutiqueListing(incoming());
+
+      allow update: if isValidId(listingId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           isValidModerationFields(incoming()) &&
+                           isValidOptionalFutureExpiration(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'visibility', 'moderationStatus', 'rejectionReason',
+                             'rejectionMessage', 'validatedBy', 'publishedAt', 'expiresAt', 'updatedAt'
+                           ]) &&
+                           (
+                             (
+                               incoming().visibility == 'public' &&
+                               incoming().moderationStatus == 'ACCEPTEE' &&
+                               incoming().rejectionReason == '' &&
+                               incoming().rejectionMessage == ''
+                             ) ||
+                             (
+                               incoming().visibility == 'rejected' &&
+                               incoming().moderationStatus == 'REFUSEE' &&
+                               incoming().rejectionReason.size() >= 2 &&
+                               incoming().rejectionMessage.size() >= 2
+                             )
+                           )
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           (existing().visibility == 'rejected' || isExpiredPublicationDoc(existing())) &&
+                           incoming().rejectionReason == '' &&
+                           incoming().rejectionMessage == '' &&
+                           (
+                             (
+                               incoming().visibility == 'pending_validation' &&
+                               incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                               incoming().validatedBy == ''
+                             ) ||
+                             (
+                               incoming().visibility == 'public' &&
+                               incoming().moderationStatus == 'ACCEPTEE' &&
+                               incoming().validatedBy == 'AUTO_WALLET' &&
+                               ('walletDebitTxId' in incoming()) &&
+                               isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'BOUTIQUE', listingId, incoming().totalFee)
+                             )
+                           ) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'ownerName', 'visibility', 'moderationStatus',
+                             'rejectionReason', 'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                             'category', 'title', 'description', 'priceText', 'propertyType',
+                             'transactionType', 'location', 'hasPassage', 'passagePrice',
+                             'hasJournee', 'journeePrice', 'servicesInfo', 'contactPhone',
+                             'showWhatsapp', 'totalFee', 'photoDataList',
+                             'associatedPartnerId', 'associatedPartnerName', 'associatedPartnerLogo',
+                             'locationLink', 'socialLink', 'publishedAt', 'expiresAt', 'updatedAt'
+                           ]) &&
+                           isValidBoutiqueListing(incoming())
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'description', 'servicesInfo', 'updatedAt'
+                           ]) &&
+                           incoming().description is string &&
+                           incoming().description.size() >= 2 &&
+                           incoming().description.size() <= 1500 &&
+                           (
+                             !('servicesInfo' in incoming()) ||
+                             (
+                               incoming().servicesInfo is string &&
+                               incoming().servicesInfo.size() <= 1000 &&
+                               (existing().get('category', '') != 'HOTEL' || incoming().servicesInfo.size() >= 2)
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(listingId) && existing().ownerUid == request.auth.uid);
+    }
+
+    // 3. Conversations & Messages
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn() && isValidId(conversationId) &&
+                    resource != null && request.auth.uid in existing().participantUids;
+
+      allow list: if isSignedIn() &&
+                     request.auth.uid in existing().participantUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(conversationId) &&
+                       incoming().visitorUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'participantUids', 'visitorUid', 'workerUid', 'visitorName', 'workerName',
+                         'providerId', 'providerService', 'lastMessageText', 'lastSenderUid',
+                         'lastSenderName', 'unreadByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'participantUids', 'visitorUid', 'workerUid', 'visitorName', 'workerName',
+                         'providerId', 'providerService', 'lastMessageText', 'lastSenderUid',
+                         'lastSenderName', 'unreadByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidConversation(incoming()) &&
+                       (
+                         (
+                           exists(/databases/$(database)/documents/providers/$(incoming().providerId)) &&
+                           get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == incoming().workerUid &&
+                           get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.visibility == 'public' &&
+                           get(/databases/$(database)/documents/providers/$(incoming().providerId)).data.isOnline == true &&
+                           !isExpiredPublicationDoc(get(/databases/$(database)/documents/providers/$(incoming().providerId)).data)
+                         ) ||
+                         (
+                           exists(/databases/$(database)/documents/boutique_listings/$(incoming().providerId)) &&
+                           get(/databases/$(database)/documents/boutique_listings/$(incoming().providerId)).data.ownerUid == incoming().workerUid &&
+                           get(/databases/$(database)/documents/boutique_listings/$(incoming().providerId)).data.visibility == 'public' &&
+                           !isExpiredPublicationDoc(get(/databases/$(database)/documents/boutique_listings/$(incoming().providerId)).data)
+                         ) ||
+                         (
+                           exists(/databases/$(database)/documents/professional_studies/$(incoming().providerId)) &&
+                           get(/databases/$(database)/documents/professional_studies/$(incoming().providerId)).data.ownerUid == incoming().workerUid &&
+                           get(/databases/$(database)/documents/professional_studies/$(incoming().providerId)).data.visibility == 'public' &&
+                           !isExpiredPublicationDoc(get(/databases/$(database)/documents/professional_studies/$(incoming().providerId)).data)
+                         ) ||
+                         (
+                           exists(/databases/$(database)/documents/partner_publications/$(incoming().providerId)) &&
+                           get(/databases/$(database)/documents/partner_publications/$(incoming().providerId)).data.ownerUid == incoming().workerUid &&
+                           get(/databases/$(database)/documents/partner_publications/$(incoming().providerId)).data.visibility == 'public' &&
+                           get(/databases/$(database)/documents/partner_publications/$(incoming().providerId)).data.hiddenByAdmin == false &&
+                           !isExpiredPublicationDoc(get(/databases/$(database)/documents/partner_publications/$(incoming().providerId)).data)
+                         )
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(conversationId) &&
+                       request.auth.uid in existing().participantUids &&
+                       incoming().participantUids == existing().participantUids &&
+                       incoming().visitorUid == existing().visitorUid &&
+                       incoming().workerUid == existing().workerUid &&
+                       incoming().providerId == existing().providerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidConversation(incoming()) &&
+                       (
+                         (
+                           incoming().lastSenderUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'lastMessageText', 'lastSenderUid', 'lastSenderName',
+                             'unreadByUid', 'updatedAt', 'visitorName', 'workerName', 'providerService'
+                           ])
+                         ) ||
+                         (
+                           existing().unreadByUid == request.auth.uid &&
+                           incoming().unreadByUid == '' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['unreadByUid'])
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(conversationId) &&
+                        request.auth.uid in existing().participantUids
+                      );
+
+      match /messages/{messageId} {
+        allow get: if isAdmin() || (
+                      isSignedIn() && isValidId(conversationId) && isValidId(messageId) &&
+                      (
+                        ('participantUids' in existing() && request.auth.uid in existing().participantUids) ||
+                        (exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantUids)
+                      )
+                    );
+
+        allow list: if isAdmin() || (
+                       isSignedIn() && isValidId(conversationId) &&
+                       (
+                         ('participantUids' in existing() && request.auth.uid in existing().participantUids) ||
+                         (exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+                          request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantUids)
+                       )
+                     );
+
+        allow create: if isSignedIn() &&
+                         isValidId(conversationId) &&
+                         isValidId(messageId) &&
+                         incoming().senderUid == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'participantUids', 'senderUid', 'senderName', 'text', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'participantUids', 'senderUid', 'senderName', 'text', 'createdAt'
+                         ]) &&
+                         isValidMessage(incoming()) &&
+                         existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
+                         request.auth.uid in getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data.participantUids &&
+                         incoming().participantUids == getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data.participantUids;
+
+        allow update: if false;
+        allow delete: if isAdmin() || (
+                          isSignedIn() &&
+                          isValidId(conversationId) &&
+                          isValidId(messageId) &&
+                          (
+                            ('participantUids' in existing() && request.auth.uid in existing().participantUids) ||
+                            (exists(/databases/$(database)/documents/conversations/$(conversationId)) &&
+                             request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantUids)
+                          )
+                        );
+      }
+    }
+
+    // 4. Admins & Partnership Module
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          'email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email.lower() == 'filantmael225@gmail.com' &&
+          (
+            ('email_verified' in request.auth.token && request.auth.token.email_verified == true) ||
+            ('firebase' in request.auth.token &&
+             'sign_in_provider' in request.auth.token.firebase &&
+             request.auth.token.firebase.sign_in_provider == 'google.com')
+          )
+        )
+      );
+    }
+
+    function isValidActivityType(val) {
+      return val in ['ENTREPRISE', 'AGENCE_IMMOBILIERE', 'AGENCE_AUTOMOBILE', 'AUTRE'];
+    }
+
+    function isValidFormConfig(data, activityType) {
+      return isValidActivityType(activityType) &&
+             data.activityType == activityType &&
+             data.fields is list && data.fields.size() <= 30 &&
+             data.spaceActivationFeeCfa is int && data.spaceActivationFeeCfa >= 0 && data.spaceActivationFeeCfa <= 1000000 &&
+             data.publicationFeeCfa is int && data.publicationFeeCfa >= 0 && data.publicationFeeCfa <= 1000000 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnershipRequest(data, partnerId) {
+      return isValidId(partnerId) &&
+             data.partnerId == partnerId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             isValidActivityType(data.activityType) &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.managerName is string && data.managerName.size() >= 2 && data.managerName.size() <= 120 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+             data.spaceRequested is bool &&
+             data.activationFeeCfa is int && data.activationFeeCfa >= 0 && data.activationFeeCfa <= 1000000 &&
+             ((data.spaceRequested == true && data.activationFeeCfa >= 1000) ||
+              (data.spaceRequested == false && data.activationFeeCfa >= 290)) &&
+             data.status in ['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE'] &&
+             data.adminNote is string && data.adminNote.size() <= 500 &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 200)) &&
+             (!('rejectionMessage' in data) || (data.rejectionMessage is string && data.rejectionMessage.size() <= 1000)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnershipQuota(data, uid) {
+      return isValidId(uid) &&
+             data.keys().hasAll(['ownerUid', 'createdCount', 'updatedAt']) &&
+             data.keys().hasOnly(['ownerUid', 'createdCount', 'updatedAt']) &&
+             data.ownerUid == uid &&
+             data.createdCount is int &&
+             data.createdCount >= 1 &&
+             data.createdCount <= 2 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isApprovedSpacePaymentActivationAfter(partnerId, paymentId) {
+      let reqPath = /databases/$(database)/documents/partnership_requests/$(partnerId);
+      let payPath = /databases/$(database)/documents/partnership_payments/$(paymentId);
+      let payAfter = getAfter(payPath).data;
+      return isValidId(partnerId) &&
+             isValidId(paymentId) &&
+             exists(reqPath) &&
+             get(reqPath).data.ownerUid == request.auth.uid &&
+             get(reqPath).data.status == 'ACCEPTEE' &&
+             existsAfter(payPath) &&
+             payAfter.ownerUid == request.auth.uid &&
+             payAfter.partnerId == partnerId &&
+             payAfter.type == 'ACTIVATION_ESPACE' &&
+             payAfter.amountCfa >= 1000 &&
+             payAfter.status == 'CONFIRME' &&
+             payAfter.waveReference is string &&
+             payAfter.waveReference.size() >= 4;
+    }
+
+    function isValidPartnerPrivate(data, partnerId) {
+      return isValidId(partnerId) &&
+             data.partnerId == partnerId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             isValidActivityType(data.activityType) &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.managerName is string && data.managerName.size() >= 2 && data.managerName.size() <= 120 &&
+             data.address is string && data.address.size() <= 200 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 30 &&
+             data.gmail is string && data.gmail.size() <= 160 &&
+             data.allowPublicGmail is bool &&
+             data.privateExtraFields is map && data.privateExtraFields.keys().size() <= 25 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnerPublic(data, partnerId) {
+      return isValidId(partnerId) &&
+             data.partnerId == partnerId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             isValidActivityType(data.activityType) &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.activityLabel is string && data.activityLabel.size() <= 140 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+             data.publicDescription is string && data.publicDescription.size() >= 2 && data.publicDescription.size() <= 1500 &&
+             data.offeredServices is string && data.offeredServices.size() <= 1000 &&
+             data.offeredProducts is string && data.offeredProducts.size() <= 1000 &&
+             data.publicPhone is string && data.publicPhone.size() <= 30 &&
+             data.publicGmail is string && data.publicGmail.size() <= 160 &&
+             data.allowPublicGmail is bool &&
+             (data.allowPublicGmail == true || data.publicGmail == '') &&
+             data.website is string && data.website.size() <= 200 &&
+             data.otherContacts is string && data.otherContacts.size() <= 200 &&
+             data.logoBase64 is string && data.logoBase64.size() <= 350000 &&
+             data.publicExtraFields is map && data.publicExtraFields.keys().size() <= 25 &&
+             data.publicActive is bool &&
+             data.spaceEnabled is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnerSpace(data, partnerId) {
+      return isValidId(partnerId) &&
+             data.partnerId == partnerId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             isValidActivityType(data.activityType) &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.spaceEnabled is bool &&
+             data.activationFeeCfa is int && data.activationFeeCfa >= 0 && data.activationFeeCfa <= 1000000 &&
+             data.activationPaymentStatus in ['AUCUN', 'EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE'] &&
+             data.activationPaymentId is string && data.activationPaymentId.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isActiveSpaceOwner(partnerId) {
+      let spacePath = /databases/$(database)/documents/partner_spaces/$(partnerId);
+      let space = get(spacePath).data;
+      return isSignedIn() &&
+             isValidId(partnerId) &&
+             exists(spacePath) &&
+             space.ownerUid == request.auth.uid &&
+             space.spaceEnabled == true;
+    }
+
+    function isLinkedPublicationPaymentAfter(paymentId, publicationId, expectedStatus, requireWaveRef, expectedAmount) {
+      let path = /databases/$(database)/documents/partnership_payments/$(paymentId);
+      let pay = getAfter(path).data;
+      return isValidId(paymentId) &&
+             existsAfter(path) &&
+             pay.ownerUid == request.auth.uid &&
+             pay.publicationId == publicationId &&
+             pay.amountCfa == expectedAmount &&
+             pay.status == expectedStatus &&
+             (!requireWaveRef || pay.waveReference.size() >= 4);
+    }
+
+    function isValidPartnerPublication(data) {
+      let hasWa = data.get('showWhatsapp', false);
+      return isValidId(data.partnerId) &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             isValidActivityType(data.activityType) &&
+             data.categoryTag is string && data.categoryTag.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 160 &&
+             data.description is string && data.description.size() >= 2 && data.description.size() <= 1500 &&
+             data.hasPrice is bool &&
+             data.priceText is string && data.priceText.size() <= 80 &&
+             (data.hasPrice == false || data.priceText.size() >= 1) &&
+             data.city is string && data.city.size() <= 100 &&
+             data.contactPhone is string && data.contactPhone.size() <= 30 &&
+             (!('ownerPhone' in data) || (data.ownerPhone is string && data.ownerPhone.size() <= 30)) &&
+             hasWa is bool &&
+             data.photoDataList is list && data.photoDataList.size() >= 1 && data.photoDataList.size() <= 3 &&
+             data.photoDataList[0] is string && data.photoDataList[0].size() >= 10 && data.photoDataList[0].size() <= 350000 &&
+             data.extraDetails is map && data.extraDetails.keys().size() <= 15 &&
+             data.visibility in ['pending_payment', 'pending_validation', 'public', 'rejected'] &&
+             isValidModerationFields(data) &&
+             isValidAssociatedPartnerFields(data) &&
+             data.hiddenByAdmin is bool &&
+             ((hasWa && data.feeCfa == 340) || (!hasWa && data.feeCfa == 150)) &&
+             data.paymentId is string && isValidId(data.paymentId) &&
+             data.paymentStatus in ['EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE'] &&
+             isValidOptionalFutureExpiration(data) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function canOwnerUpdatePartnerPublication(inc, ex, publicationId) {
+      return ex.ownerUid == request.auth.uid &&
+             inc.hiddenByAdmin == ex.hiddenByAdmin &&
+             (
+               (
+                 inc.visibility == ex.visibility &&
+                 inc.paymentId == ex.paymentId &&
+                 inc.feeCfa == ex.feeCfa &&
+                 (
+                   ex.visibility != 'public' ||
+                   isExpiredPublicationDoc(ex) ||
+                   inc.diff(ex).affectedKeys().hasOnly(['description', 'updatedAt'])
+                 ) &&
+                 inc.get('moderationStatus', 'EN_ATTENTE_VALIDATION') == ex.get('moderationStatus', 'EN_ATTENTE_VALIDATION') &&
+                 inc.get('rejectionReason', '') == ex.get('rejectionReason', '') &&
+                 inc.get('rejectionMessage', '') == ex.get('rejectionMessage', '') &&
+                 inc.get('validatedBy', '') == ex.get('validatedBy', '') &&
+                 (
+                   inc.paymentStatus == ex.paymentStatus ||
+                   (
+                     inc.paymentStatus == 'CONFIRME' &&
+                     isLinkedPublicationPaymentAfter(ex.paymentId, publicationId, 'CONFIRME', true, inc.feeCfa)
+                   )
+                 )
+               ) ||
+               (
+                 inc.rejectionReason == '' &&
+                 inc.rejectionMessage == '' &&
+                 (
+                   (
+                     ex.visibility == 'pending_payment' &&
+                     inc.feeCfa == ex.feeCfa &&
+                     inc.paymentId == ex.paymentId &&
+                     inc.paymentStatus == 'CONFIRME'
+                   ) ||
+                   (
+                     (ex.visibility == 'rejected' || ex.paymentStatus == 'REJETE' || (ex.visibility == 'public' && isExpiredPublicationDoc(ex))) &&
+                     (
+                       inc.paymentStatus == 'CONFIRME' ||
+                       (
+                         inc.validatedBy == '' &&
+                         inc.visibility == 'pending_payment' &&
+                         inc.moderationStatus == 'EN_ATTENTE_PAIEMENT' &&
+                         inc.paymentStatus == 'EN_ATTENTE_WAVE'
+                       )
+                     )
+                   )
+                 ) &&
+                 isActiveSpaceOwner(ex.partnerId) &&
+                 isLinkedPublicationPaymentAfter(
+                   inc.paymentId,
+                   publicationId,
+                   inc.paymentStatus,
+                   inc.paymentStatus == 'CONFIRME',
+                   inc.feeCfa
+                 ) &&
+                 (
+                   inc.paymentStatus != 'CONFIRME' ||
+                   (
+                     inc.validatedBy == '' &&
+                     inc.visibility == 'pending_validation' &&
+                     inc.moderationStatus == 'EN_ATTENTE_VALIDATION'
+                   ) ||
+                   (
+                     inc.validatedBy == 'AUTO_WALLET' &&
+                     inc.visibility == 'public' &&
+                     inc.moderationStatus == 'ACCEPTEE' &&
+                     isWalletDebitProofForTargetAfter('paydebit_' + inc.paymentId, 'PARTNER_PUBLICATION', publicationId, inc.feeCfa)
+                   )
+                 )
+               )
+             ) &&
+             isValidPartnerPublication(inc);
+    }
+
+    function isValidPartnershipPayment(data) {
+      return isValidId(data.partnerId) &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.type in ['MISE_EN_LIGNE_PARTENAIRE', 'ACTIVATION_ESPACE', 'PUBLICATION_PARTENAIRE'] &&
+             data.publicationId is string && data.publicationId.size() <= 128 &&
+             data.amountCfa is int && data.amountCfa >= 150 && data.amountCfa <= 1000000 &&
+             ((data.type == 'PUBLICATION_PARTENAIRE' && data.amountCfa in [150, 340] && isValidId(data.publicationId)) ||
+              (data.type == 'MISE_EN_LIGNE_PARTENAIRE' && data.amountCfa >= 290) ||
+              (data.type == 'ACTIVATION_ESPACE' && data.amountCfa >= 1000)) &&
+             data.status in ['EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE'] &&
+             data.waveReference is string && data.waveReference.size() <= 80 &&
+             data.confirmedBy is string && data.confirmedBy.size() <= 128 &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 300)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPartnerWallet(data, partnerId) {
+      return isValidId(partnerId) &&
+             data.partnerId == partnerId &&
+             data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.companyName is string && data.companyName.size() >= 2 && data.companyName.size() <= 140 &&
+             data.balanceCfa is int && data.balanceCfa >= 0 && data.balanceCfa <= 100000000 &&
+             data.totalEarnedCfa is int && data.totalEarnedCfa >= 0 && data.totalEarnedCfa <= 100000000 &&
+             data.creditedPublicationsCount is int && data.creditedPublicationsCount >= 0 && data.creditedPublicationsCount <= 1000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isWalletDebitProofAfter(paymentId, expectedAmount) {
+      let txId = 'paydebit_' + paymentId;
+      let txPath = /databases/$(database)/documents/partner_wallet_transactions/$(txId);
+      let txData = getAfter(txPath).data;
+      return isValidId(paymentId) &&
+             !exists(txPath) &&
+             existsAfter(txPath) &&
+             txData.partnerOwnerUid == request.auth.uid &&
+             txData.creditedByUid == request.auth.uid &&
+             txData.get('transactionType', 'CREDIT') == 'DEBIT' &&
+             txData.amountCfa == expectedAmount;
+    }
+
+    function isWalletDebitProofForTargetAfter(txId, expectedSourceType, targetPubId, expectedAmount) {
+      let txPath = /databases/$(database)/documents/partner_wallet_transactions/$(txId);
+      let txData = getAfter(txPath).data;
+      return isValidId(txId) &&
+             !exists(txPath) &&
+             existsAfter(txPath) &&
+             txData.partnerOwnerUid == request.auth.uid &&
+             txData.creditedByUid == request.auth.uid &&
+             txData.get('transactionType', 'CREDIT') == 'DEBIT' &&
+             txData.sourceType == expectedSourceType &&
+             txData.sourcePublicationId == targetPubId &&
+             txData.amountCfa == expectedAmount;
+    }
+
+    function isValidWalletDebitBalanceDelta(partnerId, amountCfa) {
+      let wPath = /databases/$(database)/documents/partner_wallets/$(partnerId);
+      let wBefore = get(wPath).data;
+      let wAfter = getAfter(wPath).data;
+      return exists(wPath) &&
+             existsAfter(wPath) &&
+             wBefore.ownerUid == request.auth.uid &&
+             wAfter.balanceCfa >= 0 &&
+             (wBefore.balanceCfa - wAfter.balanceCfa) == amountCfa;
+    }
+
+    function isValidPartnerWalletTransaction(data) {
+      let txType = data.get('transactionType', 'CREDIT');
+      return isValidId(data.partnerId) &&
+             data.partnerOwnerUid is string && data.partnerOwnerUid.size() >= 1 && data.partnerOwnerUid.size() <= 128 &&
+             txType in ['CREDIT', 'DEBIT'] &&
+             (
+               (
+                 txType == 'CREDIT' &&
+                 data.amountCfa == 150 &&
+                 data.sourceType in ['PROVIDER', 'BOUTIQUE', 'PARTNER_PUBLICATION']
+               ) ||
+               (
+                 txType == 'DEBIT' &&
+                 data.amountCfa is int && data.amountCfa >= 150 && data.amountCfa <= 1000000 &&
+                 data.sourceType in ['PROVIDER', 'BOUTIQUE', 'PARTNER_PUBLICATION', 'PARTNERSHIP_ONBOARDING', 'PROFESSIONAL_STUDY', 'PUBLICATION_BOOST']
+               )
+             ) &&
+             data.sourcePublicationId is string && isValidId(data.sourcePublicationId) &&
+             data.sourceTitle is string && data.sourceTitle.size() >= 1 && data.sourceTitle.size() <= 160 &&
+             data.creditedByUid is string && data.creditedByUid.size() >= 1 && data.creditedByUid.size() <= 128 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // 4a. Admin Registry (read-only from client SDK)
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // 4b. Admin-Managed Partnership Form Configurations
+    match /partnership_form_configs/{activityType} {
+      allow get, list: if isSignedIn();
+      allow create, update: if isAdmin() &&
+                               incoming().keys().hasAll([
+                                 'activityType', 'fields', 'spaceActivationFeeCfa',
+                                 'publicationFeeCfa', 'updatedByUid', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'activityType', 'fields', 'spaceActivationFeeCfa',
+                                 'publicationFeeCfa', 'updatedByUid', 'updatedAt'
+                               ]) &&
+                               isValidFormConfig(incoming(), activityType);
+      allow delete: if isAdmin() && isValidActivityType(activityType);
+    }
+
+    // 4c. Partnership Requests (owner & admin only)
+    match /partnership_requests/{partnerId} {
+      allow get: if isSignedIn() && isValidId(partnerId) &&
+                    (isAdmin() || resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().status == 'EN_ATTENTE' &&
+                       incoming().adminNote == '' &&
+                       incoming().rejectionReason == '' &&
+                       incoming().rejectionMessage == '' &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'managerName', 'city', 'phone', 'spaceRequested',
+                         'activationFeeCfa', 'status', 'adminNote',
+                         'rejectionReason', 'rejectionMessage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'managerName', 'city', 'phone', 'spaceRequested',
+                         'activationFeeCfa', 'status', 'adminNote',
+                         'rejectionReason', 'rejectionMessage', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPartnershipRequest(incoming(), partnerId) &&
+                       (!incoming().spaceRequested || incoming().activationFeeCfa >= 1290) &&
+                       existsAfter(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)) &&
+                       getAfter(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)).data.ownerUid == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)).data.createdCount >= 1 &&
+                       getAfter(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)).data.createdCount <= 2 &&
+                       (
+                         !exists(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)) ||
+                         getAfter(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)).data.createdCount ==
+                           get(/databases/$(database)/documents/partnership_quotas/$(request.auth.uid)).data.createdCount + 1
+                       );
+
+      allow update: if isValidId(partnerId) &&
+                       incoming().get('partnerId', partnerId) == existing().get('partnerId', partnerId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().status in ['EN_ATTENTE', 'ACCEPTEE', 'REFUSEE'] &&
+                           incoming().adminNote is string && incoming().adminNote.size() <= 500 &&
+                           (!('rejectionReason' in incoming()) || (incoming().rejectionReason is string && incoming().rejectionReason.size() <= 200)) &&
+                           (!('rejectionMessage' in incoming()) || (incoming().rejectionMessage is string && incoming().rejectionMessage.size() <= 1000)) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'adminNote', 'rejectionReason', 'rejectionMessage', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           isValidPartnershipRequest(incoming(), partnerId) &&
+                           existing().ownerUid == request.auth.uid &&
+                           (
+                             (
+                               existing().status == 'REFUSEE' &&
+                               incoming().status == 'EN_ATTENTE'
+                             ) ||
+                             (
+                               exists(/databases/$(database)/documents/partner_spaces/$(partnerId)) &&
+                               get(/databases/$(database)/documents/partner_spaces/$(partnerId)).data.activationPaymentStatus == 'REJETE' &&
+                               (incoming().status == existing().status || incoming().status == 'EN_ATTENTE')
+                             )
+                           ) &&
+                           incoming().adminNote == '' &&
+                           incoming().rejectionReason == '' &&
+                           incoming().rejectionMessage == ''
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           isValidPartnershipRequest(incoming(), partnerId) &&
+                           existing().ownerUid == request.auth.uid &&
+                           existing().status in ['EN_ATTENTE', 'ACCEPTEE'] &&
+                           existing().spaceRequested == false &&
+                           incoming().spaceRequested == true &&
+                           incoming().activationFeeCfa >= 1000 &&
+                           incoming().status == existing().status &&
+                           incoming().adminNote == existing().adminNote &&
+                           incoming().get('rejectionReason', '') == existing().get('rejectionReason', '') &&
+                           incoming().get('rejectionMessage', '') == existing().get('rejectionMessage', '')
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(partnerId) &&
+                        existing().ownerUid == request.auth.uid
+                      );
+    }
+
+    // 4c-bis. Cumulative Per-User Partnership Creation Quota (strict max 2 creations)
+    match /partnership_quotas/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       request.auth.uid == uid &&
+                       isValidPartnershipQuota(incoming(), uid);
+
+      allow update: if isSignedIn() &&
+                       request.auth.uid == uid &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       existing().createdCount is int &&
+                       incoming().createdCount is int &&
+                       incoming().createdCount == existing().createdCount + 1 &&
+                       incoming().createdCount <= 2 &&
+                       isValidPartnershipQuota(incoming(), uid);
+
+      allow delete: if false;
+    }
+
+    // 4d. Private Partner Coordinates (never readable by visitors)
+    match /partner_private/{partnerId} {
+      allow get: if isSignedIn() && isValidId(partnerId) &&
+                    (isAdmin() || resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'managerName', 'address', 'city', 'phone', 'gmail',
+                         'allowPublicGmail', 'privateExtraFields', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'managerName', 'address', 'city', 'phone', 'gmail',
+                         'allowPublicGmail', 'privateExtraFields', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPartnerPrivate(incoming(), partnerId);
+
+      allow update: if (isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid)) &&
+                       incoming().partnerId == existing().partnerId &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidPartnerPrivate(incoming(), partnerId);
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(partnerId) &&
+                        existing().ownerUid == request.auth.uid
+                      );
+    }
+
+    // 4e. Public Partner Showcase (visitors only see publicActive == true; admin controls activation)
+    match /partner_public/{partnerId} {
+      allow get: if isSignedIn() && isValidId(partnerId) &&
+                    (isAdmin() || resource == null || existing().publicActive == true || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (existing().publicActive == true || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().publicActive == false &&
+                       incoming().spaceEnabled == false &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'activityLabel', 'city', 'publicDescription', 'offeredServices',
+                         'offeredProducts', 'publicPhone', 'publicGmail', 'allowPublicGmail',
+                         'website', 'otherContacts', 'logoBase64', 'publicExtraFields',
+                         'publicActive', 'spaceEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'activityLabel', 'city', 'publicDescription', 'offeredServices',
+                         'offeredProducts', 'publicPhone', 'publicGmail', 'allowPublicGmail',
+                         'website', 'otherContacts', 'logoBase64', 'publicExtraFields',
+                         'publicActive', 'spaceEnabled', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPartnerPublic(incoming(), partnerId);
+
+      allow update: if isValidId(partnerId) &&
+                       incoming().get('partnerId', partnerId) == existing().get('partnerId', partnerId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           (
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'publicActive', 'spaceEnabled', 'updatedAt'
+                               ]) &&
+                               incoming().publicActive is bool &&
+                               incoming().spaceEnabled is bool
+                             ) ||
+                             isValidPartnerPublic(incoming(), partnerId)
+                           )
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           isValidPartnerPublic(incoming(), partnerId) &&
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().publicActive == existing().publicActive &&
+                           (
+                             incoming().spaceEnabled == existing().spaceEnabled ||
+                             (
+                               existing().spaceEnabled == false &&
+                               incoming().spaceEnabled == true &&
+                               existsAfter(/databases/$(database)/documents/partner_spaces/$(partnerId)) &&
+                               getAfter(/databases/$(database)/documents/partner_spaces/$(partnerId)).data.ownerUid == request.auth.uid &&
+                               getAfter(/databases/$(database)/documents/partner_spaces/$(partnerId)).data.spaceEnabled == true &&
+                               isApprovedSpacePaymentActivationAfter(
+                                 partnerId,
+                                 getAfter(/databases/$(database)/documents/partner_spaces/$(partnerId)).data.activationPaymentId
+                               )
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(partnerId) &&
+                        existing().ownerUid == request.auth.uid
+                      );
+    }
+
+    // 4f. Partner Personal Spaces (Mon espace)
+    match /partner_spaces/{partnerId} {
+      allow get: if isSignedIn() && isValidId(partnerId) &&
+                    (isAdmin() || resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() && (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().spaceEnabled == false &&
+                       (
+                         incoming().activationPaymentStatus in ['AUCUN', 'EN_ATTENTE_WAVE'] ||
+                         (
+                           incoming().activationPaymentStatus == 'CONFIRME' &&
+                           isValidId(incoming().activationPaymentId) &&
+                           existsAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)) &&
+                           getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.ownerUid == request.auth.uid &&
+                           getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.partnerId == partnerId &&
+                           getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.type in ['ACTIVATION_ESPACE', 'MISE_EN_LIGNE_PARTENAIRE'] &&
+                           getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.status == 'CONFIRME'
+                         )
+                       ) &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'spaceEnabled', 'activationFeeCfa', 'activationPaymentStatus',
+                         'activationPaymentId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'activityType', 'companyName',
+                         'spaceEnabled', 'activationFeeCfa', 'activationPaymentStatus',
+                         'activationPaymentId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPartnerSpace(incoming(), partnerId);
+
+      allow update: if isValidId(partnerId) &&
+                       incoming().get('partnerId', partnerId) == existing().get('partnerId', partnerId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           incoming().spaceEnabled is bool &&
+                           (!('activationPaymentStatus' in incoming()) || incoming().activationPaymentStatus in ['AUCUN', 'EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE']) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'spaceEnabled', 'activationPaymentStatus', 'updatedAt'
+                           ])
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           isValidPartnerSpace(incoming(), partnerId) &&
+                           existing().ownerUid == request.auth.uid &&
+                           (
+                             incoming().spaceEnabled == existing().spaceEnabled ||
+                             (
+                               existing().spaceEnabled == false &&
+                               incoming().spaceEnabled == true &&
+                               incoming().activationPaymentStatus == 'CONFIRME' &&
+                               isApprovedSpacePaymentActivationAfter(partnerId, incoming().activationPaymentId)
+                             )
+                           ) &&
+                           (
+                             incoming().activationPaymentStatus != 'CONFIRME' ||
+                             (
+                               isValidId(incoming().activationPaymentId) &&
+                               existsAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)) &&
+                               getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.ownerUid == request.auth.uid &&
+                               getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.partnerId == partnerId &&
+                               getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.type in ['ACTIVATION_ESPACE', 'MISE_EN_LIGNE_PARTENAIRE'] &&
+                               getAfter(/databases/$(database)/documents/partnership_payments/$(incoming().activationPaymentId)).data.status == 'CONFIRME'
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(partnerId) &&
+                        existing().ownerUid == request.auth.uid
+                      );
+    }
+
+    // 4g. Partner Publications (150 F CFA per post; visitors only see visibility == 'public' && hiddenByAdmin == false)
+    match /partner_publications/{publicationId} {
+      allow get: if isSignedIn() && isValidId(publicationId) &&
+                    (isAdmin() || resource == null ||
+                     ((existing().visibility == 'public' && existing().hiddenByAdmin == false) ||
+                      existing().ownerUid == request.auth.uid));
+
+      allow list: if isSignedIn() &&
+                     ((existing().visibility == 'public' && existing().hiddenByAdmin == false) ||
+                      existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(publicationId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().rejectionReason == '' &&
+                       incoming().rejectionMessage == '' &&
+                       incoming().hiddenByAdmin == false &&
+                       (
+                         (
+                           incoming().validatedBy == '' &&
+                           incoming().visibility == 'pending_payment' &&
+                           incoming().moderationStatus == 'EN_ATTENTE_PAIEMENT' &&
+                           incoming().paymentStatus == 'EN_ATTENTE_WAVE'
+                         ) ||
+                         (
+                           incoming().validatedBy == '' &&
+                           incoming().visibility == 'pending_validation' &&
+                           incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                           incoming().paymentStatus == 'CONFIRME' &&
+                           isLinkedPublicationPaymentAfter(incoming().paymentId, publicationId, 'CONFIRME', true, incoming().feeCfa)
+                         ) ||
+                         (
+                           incoming().validatedBy == 'AUTO_WALLET' &&
+                           incoming().visibility == 'public' &&
+                           incoming().moderationStatus == 'ACCEPTEE' &&
+                           incoming().paymentStatus == 'CONFIRME' &&
+                           isLinkedPublicationPaymentAfter(incoming().paymentId, publicationId, 'CONFIRME', true, incoming().feeCfa) &&
+                           isWalletDebitProofForTargetAfter('paydebit_' + incoming().paymentId, 'PARTNER_PUBLICATION', publicationId, incoming().feeCfa)
+                         )
+                       ) &&
+                       isActiveSpaceOwner(incoming().partnerId) &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'companyName', 'activityType',
+                         'categoryTag', 'title', 'description', 'hasPrice', 'priceText',
+                         'city', 'contactPhone', 'photoDataList', 'extraDetails',
+                         'visibility', 'moderationStatus', 'rejectionReason',
+                         'rejectionMessage', 'validatedBy', 'hiddenByAdmin', 'feeCfa',
+                         'paymentId', 'paymentStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'companyName', 'activityType',
+                         'categoryTag', 'title', 'description', 'hasPrice', 'priceText',
+                         'city', 'contactPhone', 'ownerPhone', 'showWhatsapp', 'photoDataList',
+                         'associatedPartnerId', 'associatedPartnerName', 'associatedPartnerLogo',
+                         'locationLink', 'socialLink', 'extraDetails', 'visibility',
+                         'moderationStatus', 'rejectionReason', 'rejectionMessage',
+                         'validatedBy', 'hiddenByAdmin', 'feeCfa', 'paymentId',
+                         'paymentStatus', 'publishedAt', 'expiresAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPartnerPublication(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(publicationId) &&
+                       incoming().partnerId == existing().partnerId &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         canOwnerUpdatePartnerPublication(request.resource.data, resource.data, publicationId) ||
+                         (
+                           isAdmin() &&
+                           incoming().visibility in ['pending_payment', 'pending_validation', 'public', 'rejected'] &&
+                           isValidModerationFields(incoming()) &&
+                           isValidOptionalFutureExpiration(incoming()) &&
+                           (!('hiddenByAdmin' in incoming()) || incoming().hiddenByAdmin is bool) &&
+                           (!('paymentStatus' in incoming()) || incoming().paymentStatus in ['EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE']) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'visibility', 'moderationStatus', 'rejectionReason',
+                             'rejectionMessage', 'validatedBy', 'hiddenByAdmin',
+                             'paymentStatus', 'publishedAt', 'expiresAt', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(publicationId) && existing().ownerUid == request.auth.uid);
+    }
+
+    // 4h. Partnership Payments Audit Ledger
+    match /partnership_payments/{paymentId} {
+      allow get: if isSignedIn() && isValidId(paymentId) &&
+                    (isAdmin() || (resource != null && existing().ownerUid == request.auth.uid));
+      allow list: if isSignedIn() &&
+                     (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(paymentId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       (
+                         (
+                           incoming().status == 'EN_ATTENTE_WAVE' &&
+                           incoming().confirmedBy == ''
+                         ) ||
+                         (
+                           incoming().status == 'CONFIRME' &&
+                           incoming().waveReference.size() >= 4 &&
+                           incoming().confirmedBy == request.auth.uid &&
+                           isWalletDebitProofAfter(paymentId, incoming().amountCfa)
+                         )
+                       ) &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'companyName', 'type', 'publicationId',
+                         'amountCfa', 'status', 'waveReference', 'confirmedBy',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'companyName', 'type', 'publicationId',
+                         'amountCfa', 'status', 'waveReference', 'confirmedBy',
+                         'rejectionReason', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (!('rejectionReason' in incoming()) || incoming().rejectionReason == '') &&
+                       isValidPartnershipPayment(incoming());
+
+      allow update: if isValidId(paymentId) &&
+                       incoming().get('partnerId', '') == existing().get('partnerId', '') &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       incoming().get('type', '') == existing().get('type', '') &&
+                       incoming().get('publicationId', '') == existing().get('publicationId', '') &&
+                       incoming().get('amountCfa', 0) == existing().get('amountCfa', 0) &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           (
+                             (
+                               existing().status in ['EN_ATTENTE_WAVE', 'REJETE'] &&
+                               (!('rejectionReason' in incoming()) || incoming().rejectionReason == '') &&
+                               (
+                                 (
+                                   incoming().status == 'CONFIRME' &&
+                                   incoming().waveReference.size() >= 4 &&
+                                   incoming().confirmedBy == request.auth.uid
+                                 ) ||
+                                 (
+                                   existing().status == 'REJETE' &&
+                                   incoming().status == 'EN_ATTENTE_WAVE' &&
+                                   incoming().waveReference == '' &&
+                                   incoming().confirmedBy == ''
+                                 )
+                               ) &&
+                               isValidPartnershipPayment(incoming())
+                             ) ||
+                             (
+                               existing().status == 'CONFIRME' &&
+                               incoming().status == 'CONFIRME' &&
+                               incoming().waveReference is string &&
+                               incoming().waveReference.size() >= 4 &&
+                               incoming().waveReference.size() <= 80 &&
+                               incoming().diff(existing()).affectedKeys().hasOnly([
+                                 'waveReference', 'updatedAt'
+                               ])
+                             )
+                           )
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().status in ['EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE'] &&
+                           incoming().waveReference is string && incoming().waveReference.size() <= 80 &&
+                           incoming().confirmedBy is string && incoming().confirmedBy.size() <= 128 &&
+                           (!('rejectionReason' in incoming()) || (incoming().rejectionReason is string && incoming().rejectionReason.size() <= 300)) &&
+                           (incoming().status != 'REJETE' || ('rejectionReason' in incoming() && incoming().rejectionReason is string && incoming().rejectionReason.size() >= 2)) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'status', 'waveReference', 'confirmedBy', 'rejectionReason', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(paymentId) &&
+                        existing().ownerUid == request.auth.uid
+                      );
+    }
+
+    // 4i. Per-Partner Wallets (readable by partner owner or admin; credited by admin or debited strictly >= 0 by owner)
+    match /partner_wallets/{partnerId} {
+      allow get: if isSignedIn() && isValidId(partnerId) &&
+                    (isAdmin() || resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isValidId(partnerId) &&
+                       isValidPartnerWallet(incoming(), partnerId) &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'ownerUid', 'companyName',
+                         'balanceCfa', 'totalEarnedCfa', 'creditedPublicationsCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'ownerUid', 'companyName',
+                         'balanceCfa', 'totalEarnedCfa', 'creditedPublicationsCount',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         isAdmin() ||
+                         (
+                           isSignedIn() &&
+                           incoming().ownerUid == request.auth.uid &&
+                           incoming().balanceCfa == 0 &&
+                           incoming().totalEarnedCfa == 0 &&
+                           incoming().creditedPublicationsCount == 0
+                         )
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(partnerId) &&
+                       incoming().partnerId == partnerId &&
+                       (
+                         (('ownerUid' in existing()) && existing().ownerUid is string && existing().ownerUid.size() >= 1 && incoming().ownerUid == existing().ownerUid) ||
+                         (isAdmin() && (!('ownerUid' in existing()) || !(existing().ownerUid is string) || existing().ownerUid == '') && incoming().ownerUid is string && incoming().ownerUid.size() >= 1 && incoming().ownerUid.size() <= 128)
+                       ) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       incoming().companyName is string && incoming().companyName.size() >= 2 && incoming().companyName.size() <= 140 &&
+                       incoming().balanceCfa is int && incoming().balanceCfa >= 0 && incoming().balanceCfa <= 100000000 &&
+                       incoming().totalEarnedCfa is int && incoming().totalEarnedCfa >= 0 && incoming().totalEarnedCfa <= 100000000 &&
+                       incoming().creditedPublicationsCount is int && incoming().creditedPublicationsCount >= 0 && incoming().creditedPublicationsCount <= 1000000 &&
+                       (
+                         (
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['balanceCfa', 'updatedAt']) &&
+                           incoming().companyName == existing().companyName &&
+                           incoming().totalEarnedCfa == existing().totalEarnedCfa &&
+                           incoming().creditedPublicationsCount == existing().creditedPublicationsCount &&
+                           incoming().balanceCfa < existing().balanceCfa &&
+                           (existing().balanceCfa - incoming().balanceCfa) >= 150
+                         ) ||
+                         (
+                           isAdmin() &&
+                           (
+                             ('createdAt' in existing() && existing().createdAt != null && incoming().createdAt == existing().createdAt) ||
+                             ((!('createdAt' in existing()) || existing().createdAt == null) && isValidTimestamp(incoming().createdAt))
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(partnerId) &&
+                        existing().ownerUid == request.auth.uid &&
+                        existing().balanceCfa == 0 &&
+                        existing().totalEarnedCfa == 0 &&
+                        existing().creditedPublicationsCount == 0
+                      );
+    }
+
+    // 4j. Partner Wallet Credit & Debit Transactions (immutable audit ledger)
+    match /partner_wallet_transactions/{transactionId} {
+      allow get: if isSignedIn() && isValidId(transactionId) &&
+                    (isAdmin() || (resource != null && existing().partnerOwnerUid == request.auth.uid));
+      allow list: if isSignedIn() &&
+                     (existing().partnerOwnerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(transactionId) &&
+                       incoming().creditedByUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'partnerId', 'partnerOwnerUid', 'amountCfa',
+                         'sourceType', 'sourcePublicationId', 'sourceTitle',
+                         'creditedByUid', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'partnerId', 'partnerOwnerUid', 'transactionType', 'amountCfa',
+                         'sourceType', 'sourcePublicationId', 'sourceTitle',
+                         'creditedByUid', 'createdAt'
+                       ]) &&
+                       isValidPartnerWalletTransaction(incoming()) &&
+                       (
+                         (
+                           incoming().get('transactionType', 'CREDIT') == 'DEBIT' &&
+                           incoming().partnerOwnerUid == request.auth.uid &&
+                           isValidWalletDebitBalanceDelta(incoming().partnerId, incoming().amountCfa)
+                         ) ||
+                         isAdmin()
+                       );
+
+      allow update: if false;
+      allow delete: if isAdmin() || (
+                        isSignedIn() &&
+                        isValidId(transactionId) &&
+                        existing().partnerOwnerUid == request.auth.uid
+                      );
+    }
+
+    // 5. App Update Release Configuration (metadata & permanent HTTPS URL only; binaries live in Cloud Storage)
+    function isValidAppUpdateConfig(data) {
+      return data.latestVersionCode is int &&
+             data.latestVersionCode >= 1 &&
+             data.latestVersionCode <= 100000000 &&
+             data.latestVersionName is string &&
+             data.latestVersionName.size() >= 1 &&
+             data.latestVersionName.size() <= 40 &&
+             data.apkDownloadUrl is string &&
+             data.apkDownloadUrl.size() >= 12 &&
+             data.apkDownloadUrl.size() <= 1000 &&
+             data.apkDownloadUrl.matches('^https://.*') &&
+             (!('releaseNotes' in data) || (data.releaseNotes is string && data.releaseNotes.size() <= 1000)) &&
+             (!('mandatory' in data) || data.mandatory is bool) &&
+             (!('apkStorageMode' in data) || data.apkStorageMode in ['', 'DIRECT_URL', 'FIREBASE_STORAGE']) &&
+             (!('apkStoragePath' in data) || (data.apkStoragePath is string && data.apkStoragePath.size() <= 300)) &&
+             (!('apkReleaseId' in data) || (data.apkReleaseId is string && data.apkReleaseId.size() <= 120)) &&
+             (!('apkFileName' in data) || (data.apkFileName is string && data.apkFileName.size() <= 180)) &&
+             (!('apkFileSizeBytes' in data) || (data.apkFileSizeBytes is int && data.apkFileSizeBytes >= 0 && data.apkFileSizeBytes <= 262144000)) &&
+             (!('apkSha256' in data) || (data.apkSha256 is string && data.apkSha256.size() <= 64)) &&
+             (
+               data.get('apkStorageMode', '') != 'FIREBASE_STORAGE' ||
+               (
+                 data.get('apkReleaseId', '').matches('^apk_[a-zA-Z0-9_\\-]+$') &&
+                 data.get('apkStoragePath', '').matches('^app_releases/apk_[a-zA-Z0-9_\\-]+/.*\\.[aA][pP][kK]$') &&
+                 data.get('apkFileName', '').matches('^.*\\.[aA][pP][kK]$') &&
+                 data.get('apkFileSizeBytes', 0) >= 1024 &&
+                 data.get('apkSha256', '').matches('^[a-fA-F0-9]{64}$')
+               )
+             ) &&
+             data.updatedByUid is string &&
+             data.updatedByUid == request.auth.uid &&
+             data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && configId == 'android_update';
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       configId == 'android_update' &&
+                       incoming().keys().hasAll([
+                         'latestVersionCode', 'latestVersionName',
+                         'apkDownloadUrl', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'latestVersionCode', 'latestVersionName', 'apkDownloadUrl',
+                         'releaseNotes', 'mandatory', 'apkStorageMode', 'apkStoragePath',
+                         'apkReleaseId', 'apkFileName', 'apkFileSizeBytes', 'apkSha256',
+                         'updatedByUid', 'updatedAt'
+                       ]) &&
+                       isValidAppUpdateConfig(incoming());
+
+      allow update: if isAdmin() &&
+                       configId == 'android_update' &&
+                       incoming().keys().hasAll([
+                         'latestVersionCode', 'latestVersionName',
+                         'apkDownloadUrl', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'latestVersionCode', 'latestVersionName', 'apkDownloadUrl',
+                         'releaseNotes', 'mandatory', 'apkStorageMode', 'apkStoragePath',
+                         'apkReleaseId', 'apkFileName', 'apkFileSizeBytes', 'apkSha256',
+                         'updatedByUid', 'updatedAt'
+                       ]) &&
+                       isValidAppUpdateConfig(incoming());
+
+      allow delete: if isAdmin() && configId == 'android_update';
+    }
+
+    // 6. Professional & Academic Profiles (/professional_studies/{studyId}, 290 F CFA, Admin-moderated)
+    function isValidProfessionalStudy(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+             data.visibility in ['pending_validation', 'public', 'rejected'] &&
+             isValidModerationFields(data) &&
+             (!('walletDebitTxId' in data) || (data.walletDebitTxId is string && data.walletDebitTxId.size() <= 140)) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.city is string && data.city.size() >= 2 && data.city.size() <= 100 &&
+             data.phoneWhatsapp is string && data.phoneWhatsapp.size() >= 8 && data.phoneWhatsapp.size() <= 30 &&
+             (!('ownerPhone' in data) || (data.ownerPhone is string && data.ownerPhone.size() <= 30)) &&
+             (!('showWhatsapp' in data) || data.showWhatsapp is bool) &&
+             data.studyField is string && data.studyField.size() >= 2 && data.studyField.size() <= 160 &&
+             data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 200 &&
+             data.educationLevel is string && data.educationLevel.size() >= 2 && data.educationLevel.size() <= 120 &&
+             data.specialty is string && data.specialty.size() >= 2 && data.specialty.size() <= 200 &&
+             data.skills is string && data.skills.size() <= 800 &&
+             data.experiences is string && data.experiences.size() <= 1500 &&
+             data.description is string && data.description.size() <= 1500 &&
+             data.photoBase64 is string && data.photoBase64.size() <= 250000 &&
+             data.cvFileName is string && data.cvFileName.size() >= 1 && data.cvFileName.size() <= 180 &&
+             data.cvMimeType is string && (data.cvMimeType == 'application/pdf' || data.cvMimeType.matches('^image/.*')) &&
+             data.cvDataBase64 is string && data.cvDataBase64.size() >= 10 && data.cvDataBase64.size() <= 780000 &&
+             (
+               (data.get('showWhatsapp', false) == true && data.feeCfa == 480) ||
+               (data.get('showWhatsapp', false) == false && data.feeCfa == 290)
+             ) &&
+             isValidOptionalFutureExpiration(data) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /professional_studies/{studyId} {
+      allow get: if isSignedIn() && isValidId(studyId) &&
+                    (isAdmin() || (resource != null && (existing().visibility == 'public' || existing().ownerUid == request.auth.uid)));
+
+      allow list: if isSignedIn() &&
+                     (existing().visibility == 'public' || existing().ownerUid == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(studyId) &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().rejectionReason == '' &&
+                       incoming().rejectionMessage == '' &&
+                       (
+                         (
+                           incoming().visibility == 'pending_validation' &&
+                           incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                           incoming().validatedBy == ''
+                         ) ||
+                         (
+                           incoming().visibility == 'public' &&
+                           incoming().moderationStatus == 'ACCEPTEE' &&
+                           incoming().validatedBy == 'AUTO_WALLET' &&
+                           ('walletDebitTxId' in incoming()) &&
+                           isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'PROFESSIONAL_STUDY', studyId, incoming().feeCfa)
+                         )
+                       ) &&
+                       incoming().keys().hasAll([
+                         'ownerUid', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy',
+                         'fullName', 'city', 'phoneWhatsapp', 'studyField',
+                         'institution', 'educationLevel', 'specialty', 'skills',
+                         'experiences', 'description', 'photoBase64',
+                         'cvFileName', 'cvMimeType', 'cvDataBase64', 'feeCfa',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'ownerUid', 'visibility', 'moderationStatus',
+                         'rejectionReason', 'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                         'fullName', 'city', 'phoneWhatsapp', 'ownerPhone', 'showWhatsapp', 'studyField',
+                         'institution', 'educationLevel', 'specialty', 'skills',
+                         'experiences', 'description', 'photoBase64',
+                         'cvFileName', 'cvMimeType', 'cvDataBase64', 'feeCfa',
+                         'publishedAt', 'expiresAt', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProfessionalStudy(incoming());
+
+      allow update: if isValidId(studyId) &&
+                       incoming().get('ownerUid', '') == existing().get('ownerUid', '') &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           isValidModerationFields(incoming()) &&
+                           isValidOptionalFutureExpiration(incoming()) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'visibility', 'moderationStatus', 'rejectionReason',
+                             'rejectionMessage', 'validatedBy', 'publishedAt', 'expiresAt', 'updatedAt'
+                           ]) &&
+                           (
+                             (
+                               incoming().visibility == 'public' &&
+                               incoming().moderationStatus == 'ACCEPTEE' &&
+                               incoming().rejectionReason == '' &&
+                               incoming().rejectionMessage == ''
+                             ) ||
+                             (
+                               incoming().visibility == 'rejected' &&
+                               incoming().moderationStatus == 'REFUSEE' &&
+                               incoming().rejectionReason.size() >= 2 &&
+                               incoming().rejectionMessage.size() >= 2
+                             )
+                           )
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           (existing().visibility == 'rejected' || isExpiredPublicationDoc(existing())) &&
+                           incoming().rejectionReason == '' &&
+                           incoming().rejectionMessage == '' &&
+                           (
+                             (
+                               incoming().visibility == 'pending_validation' &&
+                               incoming().moderationStatus == 'EN_ATTENTE_VALIDATION' &&
+                               incoming().validatedBy == ''
+                             ) ||
+                             (
+                               incoming().visibility == 'public' &&
+                               incoming().moderationStatus == 'ACCEPTEE' &&
+                               incoming().validatedBy == 'AUTO_WALLET' &&
+                               ('walletDebitTxId' in incoming()) &&
+                               isWalletDebitProofForTargetAfter(incoming().walletDebitTxId, 'PROFESSIONAL_STUDY', studyId, incoming().feeCfa)
+                             )
+                           ) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'visibility', 'moderationStatus', 'rejectionReason',
+                             'rejectionMessage', 'validatedBy', 'walletDebitTxId',
+                             'fullName', 'city', 'phoneWhatsapp', 'ownerPhone', 'showWhatsapp', 'studyField',
+                             'institution', 'educationLevel', 'specialty', 'skills',
+                             'experiences', 'description', 'photoBase64',
+                             'cvFileName', 'cvMimeType', 'cvDataBase64', 'feeCfa',
+                             'publishedAt', 'expiresAt', 'updatedAt'
+                           ]) &&
+                           isValidProfessionalStudy(incoming())
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().ownerUid == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'description', 'experiences', 'updatedAt'
+                           ]) &&
+                           incoming().description is string &&
+                           incoming().description.size() <= 1500 &&
+                           incoming().experiences is string &&
+                           incoming().experiences.size() <= 1500
+                         )
+                       );
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(studyId) && existing().ownerUid == request.auth.uid);
+    }
+
+    // 7. Personal Info Self-Registration Lock (/worker_self_registrations/{uid}, strictly 1 per user)
+    function isValidWorkerSelfRegistration(data, uid) {
+      return data.ownerUid is string &&
+             data.ownerUid == uid &&
+             data.providerId is string &&
+             isValidId(data.providerId) &&
+             data.status in ['EN_ATTENTE_VALIDATION', 'ACCEPTEE', 'REFUSEE'] &&
+             data.isOnlineConfirmed is bool &&
+             (
+               (data.isOnlineConfirmed == true && data.status == 'ACCEPTEE') ||
+               (data.isOnlineConfirmed == false && data.status in ['EN_ATTENTE_VALIDATION', 'REFUSEE'])
+             ) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /worker_self_registrations/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerUid == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(uid) &&
+                       request.auth.uid == uid &&
+                       incoming().keys().hasAll(['ownerUid', 'providerId', 'status', 'isOnlineConfirmed', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['ownerUid', 'providerId', 'status', 'isOnlineConfirmed', 'createdAt', 'updatedAt']) &&
+                       isValidWorkerSelfRegistration(incoming(), uid) &&
+                       existsAfter(/databases/$(database)/documents/providers/$(incoming().providerId)) &&
+                       getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.ownerUid == uid &&
+                       getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.get('targetType', '') == 'SELF' &&
+                       (
+                         (
+                           getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.visibility == 'pending_validation' &&
+                           incoming().status == 'EN_ATTENTE_VALIDATION' &&
+                           incoming().isOnlineConfirmed == false
+                         ) ||
+                         (
+                           getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.visibility == 'public' &&
+                           getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.validatedBy == 'AUTO_WALLET' &&
+                           incoming().status == 'ACCEPTEE' &&
+                           incoming().isOnlineConfirmed == true
+                         )
+                       );
+
+      allow update: if isSignedIn() &&
+                       isValidId(uid) &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().providerId == existing().providerId &&
+                       (!('createdAt' in existing()) || existing().createdAt == null || incoming().createdAt == existing().createdAt) &&
+                       isValidWorkerSelfRegistration(incoming(), uid) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['status', 'isOnlineConfirmed', 'updatedAt']) &&
+                       (
+                         (
+                           isAdmin() &&
+                           (existing().isOnlineConfirmed == false || incoming().isOnlineConfirmed == true)
+                         ) ||
+                         (
+                           request.auth.uid == uid &&
+                           (
+                             (
+                               existing().isOnlineConfirmed == false &&
+                               existing().status == 'REFUSEE'
+                             ) ||
+                             (
+                               exists(/databases/$(database)/documents/providers/$(existing().providerId)) &&
+                               isExpiredPublicationDoc(get(/databases/$(database)/documents/providers/$(existing().providerId)).data)
+                             )
+                           ) &&
+                           existsAfter(/databases/$(database)/documents/providers/$(incoming().providerId)) &&
+                           (
+                             (
+                               getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.visibility == 'pending_validation' &&
+                               incoming().status == 'EN_ATTENTE_VALIDATION' &&
+                               incoming().isOnlineConfirmed == false
+                             ) ||
+                             (
+                               getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.visibility == 'public' &&
+                               getAfter(/databases/$(database)/documents/providers/$(incoming().providerId)).data.validatedBy == 'AUTO_WALLET' &&
+                               incoming().status == 'ACCEPTEE' &&
+                               incoming().isOnlineConfirmed == true
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if (isAdmin() || (isSignedIn() && isValidId(uid) && request.auth.uid == uid)) &&
+                       (
+                         (
+                           existing().isOnlineConfirmed == false &&
+                           existing().status == 'REFUSEE'
+                         ) ||
+                         !exists(/databases/$(database)/documents/providers/$(existing().providerId)) ||
+                         isExpiredPublicationDoc(get(/databases/$(database)/documents/providers/$(existing().providerId)).data)
+                       );
+    }
+
+    // 8. Admin-Managed App Menu Images (/app_menu_images/{slotId})
+    function isValidMenuImageSlotId(slotId) {
+      return slotId in [
+        'cover_1', 'cover_2', 'cover_3',
+        'providers_banner', 'special_offer', 'professional_study'
+      ];
+    }
+
+    function isValidAppMenuImage(data, slotId) {
+      return isValidMenuImageSlotId(slotId) &&
+             data.slotId is string &&
+             data.slotId == slotId &&
+             data.imageBase64 is string &&
+             data.imageBase64.size() >= 16 &&
+             data.imageBase64.size() <= 350000 &&
+             data.updatedByUid is string &&
+             data.updatedByUid == request.auth.uid &&
+             data.updatedByUid.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /app_menu_images/{slotId} {
+      allow get: if isSignedIn() && isValidMenuImageSlotId(slotId);
+      allow list: if isSignedIn() && isValidMenuImageSlotId(existing().slotId);
+
+      allow create: if isAdmin() &&
+                       isValidMenuImageSlotId(slotId) &&
+                       incoming().keys().hasAll([
+                         'slotId', 'imageBase64', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'slotId', 'imageBase64', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       isValidAppMenuImage(incoming(), slotId);
+
+      allow update: if isAdmin() &&
+                       isValidMenuImageSlotId(slotId) &&
+                       incoming().slotId == existing().slotId &&
+                       incoming().keys().hasAll([
+                         'slotId', 'imageBase64', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'slotId', 'imageBase64', 'updatedByUid', 'updatedAt'
+                       ]) &&
+                       isValidAppMenuImage(incoming(), slotId);
+
+      allow delete: if isAdmin() && isValidMenuImageSlotId(slotId);
+    }
+
+    // 9. User Directory (/user_directory/{userId}) for Admin Assistant FILANT225 recipient targeting
+    function isValidUserDirectoryEntry(data, userId) {
+      return isValidId(userId) &&
+             data.userId is string &&
+             data.userId == userId &&
+             data.nom is string && data.nom.size() >= 1 && data.nom.size() <= 100 &&
+             data.ville is string && data.ville.size() >= 1 && data.ville.size() <= 100 &&
+             data.whatsapp is string && data.whatsapp.size() <= 30 &&
+             data.email is string && data.email.size() <= 160 &&
+             data.hasFcmToken is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /user_directory/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create, update: if isSignedIn() &&
+                               isValidId(userId) &&
+                               request.auth.uid == userId &&
+                               incoming().keys().hasAll([
+                                 'userId', 'nom', 'ville', 'whatsapp', 'email', 'hasFcmToken', 'updatedAt'
+                               ]) &&
+                               incoming().keys().hasOnly([
+                                 'userId', 'nom', 'ville', 'whatsapp', 'email', 'hasFcmToken', 'updatedAt'
+                               ]) &&
+                               isValidUserDirectoryEntry(incoming(), userId);
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(userId) && request.auth.uid == userId);
+    }
+
+    // 10. Admin Assistant FILANT225 Messages (/assistant_admin_messages/{messageId})
+    function isValidAssistantAdminMessage(data, messageId) {
+      return isValidId(messageId) &&
+             data.messageId is string &&
+             data.messageId == messageId &&
+             data.senderUid is string &&
+             data.senderUid == request.auth.uid &&
+             data.senderUid.size() <= 128 &&
+             data.senderName is string &&
+             data.senderName.size() >= 2 && data.senderName.size() <= 100 &&
+             data.targetType in ['SINGLE', 'MULTI', 'ALL'] &&
+             data.recipientUids is list &&
+             data.recipientLabels is list &&
+             data.recipientLabels.size() <= 100 &&
+             (
+               (data.targetType == 'ALL' && data.recipientUids.size() == 0) ||
+               (data.targetType == 'SINGLE' &&
+                 data.recipientUids.size() == 1 &&
+                 data.recipientUids[0] is string &&
+                 data.recipientUids[0].size() >= 1 &&
+                 data.recipientUids[0].size() <= 128) ||
+               (data.targetType == 'MULTI' &&
+                 data.recipientUids.size() >= 1 &&
+                 data.recipientUids.size() <= 100 &&
+                 data.recipientUids[0] is string &&
+                 data.recipientUids[0].size() >= 1 &&
+                 data.recipientUids[0].size() <= 128)
+             ) &&
+             data.messageKind in ['MESSAGE', 'ANNONCE_IMPORTANTE'] &&
+             data.title is string && data.title.size() <= 160 &&
+             data.body is string && data.body.size() >= 2 && data.body.size() <= 2000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /assistant_admin_messages/{messageId} {
+      allow get: if isAdmin() || (
+        isSignedIn() &&
+        isValidId(messageId) &&
+        resource != null &&
+        (existing().targetType == 'ALL' || request.auth.uid in existing().recipientUids)
+      );
+
+      allow list: if isAdmin() || (
+        isSignedIn() &&
+        (existing().targetType == 'ALL' || request.auth.uid in existing().recipientUids)
+      );
+
+      allow create: if isAdmin() &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'messageId', 'senderUid', 'senderName',
+                         'targetType', 'recipientUids', 'recipientLabels',
+                         'messageKind', 'title', 'body', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'messageId', 'senderUid', 'senderName',
+                         'targetType', 'recipientUids', 'recipientLabels',
+                         'messageKind', 'title', 'body', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAssistantAdminMessage(incoming(), messageId);
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // 11. Real-Time Assistant FILANT225 Per-User Threads (/assistant_threads/{userId} & /messages/{messageId})
+    function isValidAssistantThreadData(data, userId) {
+      return isValidId(userId) &&
+             data.userId is string && data.userId == userId &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+             data.userVille is string && data.userVille.size() <= 100 &&
+             data.userWhatsapp is string && data.userWhatsapp.size() <= 30 &&
+             data.userEmail is string && data.userEmail.size() <= 160 &&
+             data.lastMessageText is string && data.lastMessageText.size() >= 1 && data.lastMessageText.size() <= 2000 &&
+             data.lastMessageKind in ['MESSAGE', 'ANNONCE_IMPORTANTE'] &&
+             data.lastMessageTitle is string && data.lastMessageTitle.size() <= 160 &&
+             data.lastSenderUid is string && data.lastSenderUid.size() >= 1 && data.lastSenderUid.size() <= 128 &&
+             data.lastSenderRole in ['USER', 'ADMIN'] &&
+             data.lastSenderName is string && data.lastSenderName.size() >= 1 && data.lastSenderName.size() <= 100 &&
+             data.unreadCountForUser is int && data.unreadCountForUser >= 0 && data.unreadCountForUser <= 100000 &&
+             data.unreadCountForAdmin is int && data.unreadCountForAdmin >= 0 && data.unreadCountForAdmin <= 100000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /assistant_threads/{userId} {
+      allow get: if isAdmin() || (isSignedIn() && isValidId(userId) && request.auth.uid == userId);
+      allow list: if isAdmin() || (isSignedIn() && existing().userId == request.auth.uid);
+
+      allow create: if isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'userName', 'userVille', 'userWhatsapp', 'userEmail',
+                         'lastMessageText', 'lastMessageKind', 'lastMessageTitle',
+                         'lastSenderUid', 'lastSenderRole', 'lastSenderName',
+                         'unreadCountForUser', 'unreadCountForAdmin',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'userName', 'userVille', 'userWhatsapp', 'userEmail',
+                         'lastMessageText', 'lastMessageKind', 'lastMessageTitle',
+                         'lastSenderUid', 'lastSenderRole', 'lastSenderName',
+                         'unreadCountForUser', 'unreadCountForAdmin',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidAssistantThreadData(incoming(), userId) &&
+                       (
+                         (
+                           isSignedIn() &&
+                           request.auth.uid == userId &&
+                           incoming().lastSenderUid == request.auth.uid &&
+                           incoming().lastSenderRole == 'USER' &&
+                           incoming().unreadCountForAdmin == 1 &&
+                           incoming().unreadCountForUser == 0
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().lastSenderUid == request.auth.uid &&
+                           incoming().lastSenderRole == 'ADMIN' &&
+                           incoming().unreadCountForUser == 1 &&
+                           incoming().unreadCountForAdmin == 0
+                         )
+                       );
+
+      allow update: if isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (
+                           isSignedIn() &&
+                           request.auth.uid == userId &&
+                           incoming().unreadCountForUser == 0 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['unreadCountForUser']) &&
+                           incoming().diff(existing()).affectedKeys().hasAll(['unreadCountForUser'])
+                         ) ||
+                         (
+                           isAdmin() &&
+                           incoming().unreadCountForAdmin == 0 &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['unreadCountForAdmin']) &&
+                           incoming().diff(existing()).affectedKeys().hasAll(['unreadCountForAdmin'])
+                         ) ||
+                         (
+                           incoming().keys().hasAll([
+                             'userId', 'userName', 'userVille', 'userWhatsapp', 'userEmail',
+                             'lastMessageText', 'lastMessageKind', 'lastMessageTitle',
+                             'lastSenderUid', 'lastSenderRole', 'lastSenderName',
+                             'unreadCountForUser', 'unreadCountForAdmin',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'userId', 'userName', 'userVille', 'userWhatsapp', 'userEmail',
+                             'lastMessageText', 'lastMessageKind', 'lastMessageTitle',
+                             'lastSenderUid', 'lastSenderRole', 'lastSenderName',
+                             'unreadCountForUser', 'unreadCountForAdmin',
+                             'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidAssistantThreadData(incoming(), userId) &&
+                           (
+                             (
+                               isSignedIn() &&
+                               request.auth.uid == userId &&
+                               incoming().lastSenderUid == request.auth.uid &&
+                               incoming().lastSenderRole == 'USER' &&
+                               incoming().unreadCountForUser == existing().unreadCountForUser &&
+                               incoming().unreadCountForAdmin >= existing().unreadCountForAdmin + 1
+                             ) ||
+                             (
+                               isAdmin() &&
+                               incoming().lastSenderUid == request.auth.uid &&
+                               incoming().lastSenderRole == 'ADMIN' &&
+                               incoming().unreadCountForAdmin == 0 &&
+                               incoming().unreadCountForUser >= existing().unreadCountForUser + 1
+                             ) ||
+                             (
+                               (
+                                 isAdmin() ||
+                                 (
+                                   isSignedIn() &&
+                                   request.auth.uid == userId &&
+                                   incoming().diff(existing()).affectedKeys().hasAny([
+                                     'lastMessageText', 'lastMessageKind', 'lastMessageTitle',
+                                     'lastSenderUid', 'lastSenderRole', 'lastSenderName', 'updatedAt'
+                                   ]) &&
+                                   (
+                                     incoming().unreadCountForAdmin == existing().unreadCountForAdmin ||
+                                     incoming().lastSenderRole == 'ADMIN'
+                                   )
+                                 )
+                               ) &&
+                               incoming().unreadCountForUser <= existing().unreadCountForUser &&
+                               incoming().unreadCountForAdmin <= existing().unreadCountForAdmin
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+
+      match /messages/{messageId} {
+        allow get, list: if isAdmin() || (isSignedIn() && isValidId(userId) && request.auth.uid == userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'messageId', 'threadUserId', 'senderUid', 'senderRole',
+                           'senderName', 'messageKind', 'title', 'body', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'messageId', 'threadUserId', 'senderUid', 'senderRole',
+                           'senderName', 'messageKind', 'title', 'body',
+                           'boostRequestId', 'boostStatus', 'boostPlatform', 'boostedPublicationUrl',
+                           'paymentId', 'paymentDossierType', 'paymentPartnerId', 'paymentTargetId',
+                           'paymentAmountCfa', 'paymentStatus', 'paymentRejectionReason',
+                           'createdAt'
+                         ]) &&
+                         incoming().messageId is string && incoming().messageId == messageId &&
+                         incoming().threadUserId is string && incoming().threadUserId == userId &&
+                         incoming().senderUid is string && incoming().senderUid == request.auth.uid &&
+                         incoming().senderName is string && incoming().senderName.size() >= 1 && incoming().senderName.size() <= 100 &&
+                         incoming().messageKind in ['MESSAGE', 'ANNONCE_IMPORTANTE'] &&
+                         incoming().title is string && incoming().title.size() <= 160 &&
+                         incoming().body is string && incoming().body.size() >= 1 && incoming().body.size() <= 2000 &&
+                         (!('boostRequestId' in incoming()) || (incoming().boostRequestId is string && incoming().boostRequestId.size() <= 128)) &&
+                         (!('boostStatus' in incoming()) || incoming().boostStatus in ['', 'EN_ATTENTE_ADMIN', 'EN_COURS', 'TERMINE', 'PAIEMENT_REJETE']) &&
+                         (!('boostPlatform' in incoming()) || incoming().boostPlatform in ['', 'FACEBOOK', 'INSTAGRAM', 'TIKTOK', 'GOOGLE_ADS', 'WHATSAPP']) &&
+                         (!('boostedPublicationUrl' in incoming()) || (incoming().boostedPublicationUrl is string && incoming().boostedPublicationUrl.size() <= 500 && (incoming().boostedPublicationUrl == '' || incoming().boostedPublicationUrl.matches('^https?://.*')))) &&
+                         (!('paymentId' in incoming()) || (incoming().paymentId is string && incoming().paymentId.size() <= 128)) &&
+                         (!('paymentDossierType' in incoming()) || incoming().paymentDossierType in ['', 'MISE_EN_LIGNE_PARTENAIRE', 'ACTIVATION_ESPACE', 'PUBLICATION_PARTENAIRE', 'PUBLICATION_BOOST']) &&
+                         (!('paymentPartnerId' in incoming()) || (incoming().paymentPartnerId is string && incoming().paymentPartnerId.size() <= 128)) &&
+                         (!('paymentTargetId' in incoming()) || (incoming().paymentTargetId is string && incoming().paymentTargetId.size() <= 128)) &&
+                         (!('paymentAmountCfa' in incoming()) || (incoming().paymentAmountCfa is int && incoming().paymentAmountCfa >= 0 && incoming().paymentAmountCfa <= 1000000)) &&
+                         (!('paymentStatus' in incoming()) || incoming().paymentStatus in ['', 'EN_ATTENTE_WAVE', 'CONFIRME', 'REJETE']) &&
+                         (!('paymentRejectionReason' in incoming()) || (incoming().paymentRejectionReason is string && incoming().paymentRejectionReason.size() <= 300)) &&
+                         isValidTimestamp(incoming().createdAt) &&
+                         (
+                           (
+                             isSignedIn() &&
+                             request.auth.uid == userId &&
+                             incoming().senderRole == 'USER' &&
+                             incoming().messageKind == 'MESSAGE'
+                           ) ||
+                           (
+                             isAdmin() &&
+                             incoming().senderRole == 'ADMIN'
+                           )
+                         );
+
+        allow update: if false;
+        allow delete: if isValidId(userId) &&
+                          isValidId(messageId) &&
+                          (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+      }
+    }
+
+    // 12. Publication Boost Requests & Attached Videos (/boost_requests & /boost_videos)
+    function isValidBoostRequestCreate(data, boostId) {
+      return isValidId(boostId) &&
+             data.keys().hasAll([
+               'boostId', 'userId', 'userName', 'userAccountPhone',
+               'publicationId', 'publicationType', 'publicationTitle', 'publicationCategory',
+               'publicationDescription', 'publicationPriceText', 'publicationLocation',
+               'publicationDetails', 'mainImageBase64',
+               'platform', 'durationKey', 'durationLabel', 'priceCfa',
+               'contactPhone', 'contactSource', 'websiteUrl',
+               'hasVideo', 'videoFileName', 'videoMimeType', 'videoSizeBytes',
+               'paymentMethod', 'paymentStatus', 'waveReference',
+               'status', 'boostedPublicationUrl', 'adminNote',
+               'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'boostId', 'userId', 'userName', 'userAccountPhone',
+               'publicationId', 'publicationType', 'publicationTitle', 'publicationCategory',
+               'publicationDescription', 'publicationPriceText', 'publicationLocation',
+               'publicationDetails', 'mainImageBase64',
+               'platform', 'durationKey', 'durationLabel', 'priceCfa',
+               'contactPhone', 'contactSource', 'websiteUrl',
+               'hasVideo', 'videoFileName', 'videoMimeType', 'videoSizeBytes',
+               'paymentMethod', 'paymentStatus', 'waveReference',
+               'status', 'boostedPublicationUrl', 'adminNote', 'rejectionReason',
+               'createdAt', 'updatedAt'
+             ]) &&
+             (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason == '')) &&
+             data.boostId == boostId &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 100 &&
+             data.userAccountPhone is string && data.userAccountPhone.size() <= 30 &&
+             data.publicationId is string && data.publicationId.size() <= 128 &&
+             data.publicationType is string && data.publicationType.size() <= 60 &&
+             data.publicationTitle is string && data.publicationTitle.size() <= 200 &&
+             data.publicationCategory is string && data.publicationCategory.size() <= 120 &&
+             data.publicationDescription is string && data.publicationDescription.size() <= 1500 &&
+             data.publicationPriceText is string && data.publicationPriceText.size() <= 160 &&
+             data.publicationLocation is string && data.publicationLocation.size() <= 160 &&
+             data.publicationDetails is list && data.publicationDetails.size() <= 8 &&
+             data.mainImageBase64 is string && data.mainImageBase64.size() <= 250000 &&
+             data.platform in ['FACEBOOK', 'INSTAGRAM', 'TIKTOK', 'GOOGLE_ADS', 'WHATSAPP'] &&
+             data.durationKey in ['3_JOURS', '1_SEMAINE', '2_SEMAINES', '1_MOIS'] &&
+             data.durationLabel is string && data.durationLabel.size() >= 1 && data.durationLabel.size() <= 40 &&
+             data.priceCfa is int && data.priceCfa <= 1500 && (
+               (data.durationKey == '3_JOURS' && data.priceCfa == 200) ||
+               (data.durationKey == '1_SEMAINE' && data.priceCfa == 450) ||
+               (data.durationKey == '2_SEMAINES' && data.priceCfa == 800) ||
+               (data.durationKey == '1_MOIS' && data.priceCfa == 1500)
+             ) &&
+             data.contactPhone is string && data.contactPhone.size() >= 8 && data.contactPhone.size() <= 30 &&
+             data.contactSource in ['MY_NUMBER', 'OTHER_NUMBER'] &&
+             data.websiteUrl is string && data.websiteUrl.size() <= 500 &&
+             (data.websiteUrl == '' || data.websiteUrl.matches('^https?://.*')) &&
+             data.hasVideo is bool &&
+             data.videoFileName is string && data.videoFileName.size() <= 180 &&
+             data.videoMimeType is string && data.videoMimeType.size() <= 80 &&
+             data.videoSizeBytes is int && data.videoSizeBytes >= 0 && data.videoSizeBytes <= 665600 &&
+             (
+               data.hasVideo == false ||
+               (
+                 data.videoFileName.size() >= 1 &&
+                 data.videoSizeBytes >= 1 &&
+                 existsAfter(/databases/$(database)/documents/boost_videos/$(boostId))
+               )
+             ) &&
+             data.status == 'EN_ATTENTE_ADMIN' &&
+             data.boostedPublicationUrl == '' &&
+             data.adminNote == '' &&
+             (
+               (data.paymentMethod == 'WAVE' && data.paymentStatus == 'EN_ATTENTE_WAVE' && data.waveReference == '') ||
+               (
+                 data.paymentMethod == 'WALLET' &&
+                 data.paymentStatus == 'CONFIRME' &&
+                 data.waveReference is string &&
+                 data.waveReference.matches('^paydebit_[a-zA-Z0-9_\\-]+$') &&
+                 isWalletDebitProofForTargetAfter(data.waveReference, 'PUBLICATION_BOOST', boostId, data.priceCfa)
+               )
+             ) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    match /boost_requests/{boostId} {
+      allow get: if isSignedIn() && isValidId(boostId) &&
+                    (isAdmin() || resource == null || existing().userId == request.auth.uid);
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() && isValidBoostRequestCreate(incoming(), boostId);
+
+      allow update: if isValidId(boostId) &&
+                       incoming().boostId == existing().boostId &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestamp(incoming().updatedAt) &&
+                       (
+                         (
+                           isAdmin() &&
+                           (
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'rejectionReason', 'inProgressAt', 'updatedAt']) &&
+                               incoming().status == 'EN_COURS' &&
+                               incoming().paymentStatus == 'CONFIRME' &&
+                               (!('rejectionReason' in incoming()) || incoming().rejectionReason == '') &&
+                               isValidTimestamp(incoming().inProgressAt)
+                             ) ||
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'boostedPublicationUrl', 'rejectionReason', 'completedAt', 'updatedAt']) &&
+                               incoming().status == 'TERMINE' &&
+                               incoming().paymentStatus == 'CONFIRME' &&
+                               (!('rejectionReason' in incoming()) || incoming().rejectionReason == '') &&
+                               incoming().boostedPublicationUrl is string &&
+                               incoming().boostedPublicationUrl.size() >= 10 &&
+                               incoming().boostedPublicationUrl.size() <= 500 &&
+                               incoming().boostedPublicationUrl.matches('^https?://.*') &&
+                               isValidTimestamp(incoming().completedAt)
+                             ) ||
+                             (
+                               incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'rejectionReason', 'updatedAt']) &&
+                               incoming().status == 'PAIEMENT_REJETE' &&
+                               incoming().paymentStatus == 'REJETE' &&
+                               incoming().rejectionReason is string &&
+                               incoming().rejectionReason.size() >= 2 &&
+                               incoming().rejectionReason.size() <= 300
+                             )
+                           )
+                         ) ||
+                         (
+                           isSignedIn() &&
+                           existing().userId == request.auth.uid &&
+                           existing().status == 'PAIEMENT_REJETE' &&
+                           incoming().status == 'EN_ATTENTE_ADMIN' &&
+                           incoming().boostedPublicationUrl == '' &&
+                           incoming().adminNote == '' &&
+                           incoming().rejectionReason == '' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'durationKey', 'durationLabel', 'priceCfa',
+                             'contactPhone', 'contactSource', 'websiteUrl',
+                             'hasVideo', 'videoFileName', 'videoMimeType', 'videoSizeBytes',
+                             'paymentMethod', 'paymentStatus', 'waveReference',
+                             'status', 'boostedPublicationUrl', 'adminNote', 'rejectionReason', 'updatedAt'
+                           ]) &&
+                           incoming().durationKey in ['3_JOURS', '1_SEMAINE', '2_SEMAINES', '1_MOIS'] &&
+                           incoming().durationLabel is string && incoming().durationLabel.size() >= 1 && incoming().durationLabel.size() <= 40 &&
+                           incoming().priceCfa is int && incoming().priceCfa <= 1500 && (
+                             (incoming().durationKey == '3_JOURS' && incoming().priceCfa == 200) ||
+                             (incoming().durationKey == '1_SEMAINE' && incoming().priceCfa == 450) ||
+                             (incoming().durationKey == '2_SEMAINES' && incoming().priceCfa == 800) ||
+                             (incoming().durationKey == '1_MOIS' && incoming().priceCfa == 1500)
+                           ) &&
+                           incoming().contactPhone is string && incoming().contactPhone.size() >= 8 && incoming().contactPhone.size() <= 30 &&
+                           incoming().contactSource in ['MY_NUMBER', 'OTHER_NUMBER'] &&
+                           incoming().websiteUrl is string && incoming().websiteUrl.size() <= 500 &&
+                           (incoming().websiteUrl == '' || incoming().websiteUrl.matches('^https?://.*')) &&
+                           incoming().hasVideo is bool &&
+                           incoming().videoFileName is string && incoming().videoFileName.size() <= 180 &&
+                           incoming().videoMimeType is string && incoming().videoMimeType.size() <= 80 &&
+                           incoming().videoSizeBytes is int && incoming().videoSizeBytes >= 0 && incoming().videoSizeBytes <= 665600 &&
+                           (
+                             incoming().hasVideo == false ||
+                             (
+                               incoming().videoFileName.size() >= 1 &&
+                               incoming().videoSizeBytes >= 1 &&
+                               existsAfter(/databases/$(database)/documents/boost_videos/$(boostId))
+                             )
+                           ) &&
+                           (
+                             (incoming().paymentMethod == 'WAVE' && incoming().paymentStatus == 'EN_ATTENTE_WAVE' && incoming().waveReference == '') ||
+                             (
+                               incoming().paymentMethod == 'WALLET' &&
+                               incoming().paymentStatus == 'CONFIRME' &&
+                               incoming().waveReference is string &&
+                               incoming().waveReference.matches('^paydebit_[a-zA-Z0-9_\\-]+$') &&
+                               isWalletDebitProofForTargetAfter(incoming().waveReference, 'PUBLICATION_BOOST', boostId, incoming().priceCfa)
+                             )
+                           )
+                         )
+                       );
+
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(boostId) && existing().userId == request.auth.uid);
+    }
+
+    match /boost_videos/{boostId} {
+      allow get: if isSignedIn() && isValidId(boostId) &&
+                    (isAdmin() || resource == null || existing().ownerUid == request.auth.uid);
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(boostId) &&
+                       incoming().keys().hasAll([
+                         'boostId', 'ownerUid', 'fileName', 'mimeType', 'sizeBytes', 'videoBase64', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'boostId', 'ownerUid', 'fileName', 'mimeType', 'sizeBytes', 'videoBase64', 'createdAt'
+                       ]) &&
+                       incoming().boostId == boostId &&
+                       incoming().ownerUid == request.auth.uid &&
+                       incoming().fileName is string && incoming().fileName.size() >= 1 && incoming().fileName.size() <= 180 &&
+                       incoming().mimeType is string && incoming().mimeType.size() >= 1 && incoming().mimeType.size() <= 80 &&
+                       incoming().sizeBytes is int && incoming().sizeBytes >= 1 && incoming().sizeBytes <= 665600 &&
+                       incoming().videoBase64 is string && incoming().videoBase64.size() >= 1 && incoming().videoBase64.size() <= 950000 &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       existsAfter(/databases/$(database)/documents/boost_requests/$(boostId)) &&
+                       getAfter(/databases/$(database)/documents/boost_requests/$(boostId)).data.userId == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/boost_requests/$(boostId)).data.hasVideo == true;
+
+      allow update: if isSignedIn() &&
+                       isValidId(boostId) &&
+                       existing().ownerUid == request.auth.uid &&
+                       incoming().boostId == existing().boostId &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().keys().hasAll([
+                         'boostId', 'ownerUid', 'fileName', 'mimeType', 'sizeBytes', 'videoBase64', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'boostId', 'ownerUid', 'fileName', 'mimeType', 'sizeBytes', 'videoBase64', 'createdAt'
+                       ]) &&
+                       incoming().fileName is string && incoming().fileName.size() >= 1 && incoming().fileName.size() <= 180 &&
+                       incoming().mimeType is string && incoming().mimeType.size() >= 1 && incoming().mimeType.size() <= 80 &&
+                       incoming().sizeBytes is int && incoming().sizeBytes >= 1 && incoming().sizeBytes <= 665600 &&
+                       incoming().videoBase64 is string && incoming().videoBase64.size() >= 1 && incoming().videoBase64.size() <= 950000 &&
+                       isValidTimestamp(incoming().createdAt) &&
+                       exists(/databases/$(database)/documents/boost_requests/$(boostId)) &&
+                       get(/databases/$(database)/documents/boost_requests/$(boostId)).data.status == 'PAIEMENT_REJETE' &&
+                       existsAfter(/databases/$(database)/documents/boost_requests/$(boostId)) &&
+                       getAfter(/databases/$(database)/documents/boost_requests/$(boostId)).data.userId == request.auth.uid &&
+                       getAfter(/databases/$(database)/documents/boost_requests/$(boostId)).data.status == 'EN_ATTENTE_ADMIN' &&
+                       getAfter(/databases/$(database)/documents/boost_requests/$(boostId)).data.hasVideo == true;
+      allow delete: if isAdmin() || (isSignedIn() && isValidId(boostId) && existing().ownerUid == request.auth.uid);
+    }
+  }
+}

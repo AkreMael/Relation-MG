@@ -1,0 +1,1361 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile storing personal contact details.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user."
+        },
+        "nom": {
+          "type": "string",
+          "description": "Full name (Nom et prénom) of the user."
+        },
+        "ville": {
+          "type": "string",
+          "description": "City or commune of the user."
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Phone / WhatsApp number bound to the user account."
+        },
+        "email": {
+          "type": "string",
+          "description": "Normalized Gmail address permanently bound to this account."
+        },
+        "phoneNormalized": {
+          "type": "string",
+          "description": "Normalized digits-only phone number used to enforce unique 1-to-1 Gmail binding."
+        },
+        "isAccountBound": {
+          "type": "boolean",
+          "description": "True once the Gmail address and phone number are permanently associated."
+        },
+        "selfiePhotoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 selfie taken with the camera."
+        },
+        "idDocTypes": {
+          "type": "array",
+          "description": "Selected identity document types."
+        },
+        "idRectoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 front side of identity document."
+        },
+        "idVersoBase64": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 back side of identity document."
+        },
+        "idTermsAccepted": {
+          "type": "boolean",
+          "description": "Whether the user accepted the identity verification terms."
+        },
+        "idVerified": {
+          "type": "boolean",
+          "description": "True only after Admin validates the user's identity documents."
+        },
+        "idStatus": {
+          "type": "string",
+          "enum": ["", "EN ATTENTE DE VALIDATION", "VALIDÉ", "REFUSÉ"],
+          "description": "Current identity verification review status."
+        },
+        "idRejectionReason": {
+          "type": "string",
+          "description": "Refusal motif provided by Admin when idStatus is REFUSÉ."
+        },
+        "idReviewedBy": {
+          "type": "string",
+          "description": "UID of the Admin who validated or refused the identity submission."
+        },
+        "idReviewedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last Admin review decision."
+        },
+        "fcmToken": {
+          "type": "string",
+          "description": "Firebase Cloud Messaging device registration token for push notifications."
+        },
+        "cguVersion": {
+          "type": "integer",
+          "description": "Version number of the Terms of Use (CGU) accepted by the user."
+        },
+        "cguAcceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the Terms of Use were accepted."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "nom", "ville", "createdAt", "updatedAt"]
+    },
+    "PhoneBinding": {
+      "title": "PhoneBinding",
+      "description": "Immutable uniqueness index guaranteeing each phone number belongs to a single Gmail account.",
+      "type": "object",
+      "properties": {
+        "phoneNormalized": {
+          "type": "string",
+          "description": "Normalized phone number digits."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID bound to this phone number."
+        },
+        "emailHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the lowercase Gmail address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bound."
+        }
+      },
+      "required": ["phoneNormalized", "ownerUid", "emailHash", "createdAt"]
+    },
+    "EmailBinding": {
+      "title": "EmailBinding",
+      "description": "Immutable uniqueness index guaranteeing each Gmail account belongs to a single phone number.",
+      "type": "object",
+      "properties": {
+        "emailHash": {
+          "type": "string",
+          "description": "SHA-256 hex digest of the lowercase Gmail address."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID bound to this Gmail address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bound."
+        }
+      },
+      "required": ["emailHash", "ownerUid", "createdAt"]
+    },
+    "ServiceProvider": {
+      "title": "ServiceProvider",
+      "description": "Published worker/provider listing visible to all Relation MG users.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the worker who published this listing."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["pending_validation", "public", "rejected"],
+          "description": "Moderation visibility marker."
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_VALIDATION", "ACCEPTEE", "REFUSEE"],
+          "description": "Admin moderation status."
+        },
+        "rejectionReason": {
+          "type": "string",
+          "description": "Short refusal motif selected or entered by Admin."
+        },
+        "rejectionMessage": {
+          "type": "string",
+          "description": "Detailed explanatory message from Admin when refused."
+        },
+        "validatedBy": {
+          "type": "string",
+          "description": "UID of the admin who approved or refused this listing."
+        },
+        "targetType": {
+          "type": "string",
+          "enum": ["", "SELF", "RELATIVE"],
+          "description": "Indicates whether this listing was submitted for the account owner (SELF, strictly limited to 1) or for a relative (RELATIVE, unlimited)."
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Phone / WhatsApp number for this listing (account phone for SELF, relative phone for RELATIVE)."
+        },
+        "ownerPhone": {
+          "type": "string",
+          "description": "Account owner profile phone or selected WhatsApp/call number when showWhatsapp is enabled."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Explicit WhatsApp phone number associated with this listing (either account number or entered relative number)."
+        },
+        "whatsappSource": {
+          "type": "string",
+          "enum": ["", "MY_NUMBER", "RELATIVE_NUMBER"],
+          "description": "Indicates whether the publication WhatsApp number comes from the account owner's number or an entered relative number."
+        },
+        "showWhatsapp": {
+          "type": "boolean",
+          "description": "Whether paid WhatsApp & Call option (+190 F CFA) is enabled."
+        },
+        "totalFee": {
+          "type": "integer",
+          "description": "Total publication fee in F CFA (290 or 480)."
+        },
+        "nom": {
+          "type": "string",
+          "description": "Worker full name."
+        },
+        "ville": {
+          "type": "string",
+          "description": "Worker commune or city."
+        },
+        "domaine": {
+          "type": "string",
+          "description": "Professional sector."
+        },
+        "metier": {
+          "type": "string",
+          "description": "Specific trade or offered services."
+        },
+        "experience": {
+          "type": "string",
+          "description": "Years of experience."
+        },
+        "dispo": {
+          "type": "string",
+          "description": "Availability description."
+        },
+        "zone": {
+          "type": "string",
+          "description": "Work zone."
+        },
+        "presentation": {
+          "type": "string",
+          "description": "Short presentation of skills."
+        },
+        "opportunite": {
+          "type": "string",
+          "description": "Sought opportunity."
+        },
+        "photoDataList": {
+          "type": "array",
+          "description": "Up to 3 compressed JPEG base64 images."
+        },
+        "associatedPartnerId": {
+          "type": "string",
+          "description": "Optional registered partner ID associated with this publication."
+        },
+        "associatedPartnerName": {
+          "type": "string",
+          "description": "Optional registered partner display name."
+        },
+        "associatedPartnerLogo": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 logo of the associated partner."
+        },
+        "locationLink": {
+          "type": "string",
+          "description": "Optional Google Maps or location URL."
+        },
+        "socialLink": {
+          "type": "string",
+          "description": "Optional website or social network URL."
+        },
+        "isOnline": {
+          "type": "boolean",
+          "description": "Whether the provider accepts new service requests."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when accepted and brought online."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Exact expiration date-time (1 calendar month after publishedAt)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when published (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "moderationStatus",
+        "rejectionReason",
+        "rejectionMessage",
+        "validatedBy",
+        "nom",
+        "ville",
+        "domaine",
+        "metier",
+        "experience",
+        "dispo",
+        "zone",
+        "presentation",
+        "opportunite",
+        "photoDataList",
+        "isOnline",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "One-to-one messaging thread between a visitor and a worker.",
+      "type": "object",
+      "properties": {
+        "participantUids": {
+          "type": "array",
+          "description": "Array of exactly two Firebase Auth UIDs [visitorUid, workerUid]."
+        },
+        "visitorUid": {
+          "type": "string",
+          "description": "UID of the visitor who initiated the request."
+        },
+        "workerUid": {
+          "type": "string",
+          "description": "UID of the worker receiving the request."
+        },
+        "visitorName": {
+          "type": "string",
+          "description": "Full name of the visitor."
+        },
+        "workerName": {
+          "type": "string",
+          "description": "Full name of the worker."
+        },
+        "providerId": {
+          "type": "string",
+          "description": "Document ID of the associated provider listing."
+        },
+        "providerService": {
+          "type": "string",
+          "description": "Service title for context."
+        },
+        "lastMessageText": {
+          "type": "string",
+          "description": "Preview of the most recent message."
+        },
+        "lastSenderUid": {
+          "type": "string",
+          "description": "UID of the sender of the most recent message."
+        },
+        "lastSenderName": {
+          "type": "string",
+          "description": "Display name of the sender of the most recent message."
+        },
+        "unreadByUid": {
+          "type": "string",
+          "description": "UID of the recipient who has unread messages, or empty string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "participantUids",
+        "visitorUid",
+        "workerUid",
+        "visitorName",
+        "workerName",
+        "providerId",
+        "providerService",
+        "lastMessageText",
+        "lastSenderUid",
+        "lastSenderName",
+        "unreadByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Individual chronological message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "participantUids": {
+          "type": "array",
+          "description": "Denormalized array of the two participant UIDs."
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the message author."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Full name of the message author."
+        },
+        "text": {
+          "type": "string",
+          "description": "Message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when sent (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["participantUids", "senderUid", "senderName", "text", "createdAt"]
+    },
+    "BoutiqueListing": {
+      "title": "BoutiqueListing",
+      "description": "Published announcement in the Boutique de Publication (Affiches, Location, Vente, Immobilier, Résidence, Hôtel, Restauration et restaurant).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the announcement owner."
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Display name of the announcement owner."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["pending_validation", "public", "rejected"],
+          "description": "Moderation visibility marker."
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_VALIDATION", "ACCEPTEE", "REFUSEE"],
+          "description": "Admin moderation status."
+        },
+        "rejectionReason": {
+          "type": "string",
+          "description": "Short refusal motif selected or entered by Admin."
+        },
+        "rejectionMessage": {
+          "type": "string",
+          "description": "Detailed explanatory message from Admin when refused."
+        },
+        "validatedBy": {
+          "type": "string",
+          "description": "UID of the admin who approved or refused this listing."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["AFFICHES", "LOCATION", "VENTE", "IMMOBILIER", "RESIDENCE", "HOTEL", "RESTAURANT"],
+          "description": "Publication category."
+        },
+        "title": {
+          "type": "string",
+          "description": "Announcement title or property/product/residence/hotel/restaurant name."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short announcement description or presentation."
+        },
+        "priceText": {
+          "type": "string",
+          "description": "Formatted price or tarifs summary when applicable."
+        },
+        "propertyType": {
+          "type": "string",
+          "description": "Real-estate property type when category is IMMOBILIER."
+        },
+        "transactionType": {
+          "type": "string",
+          "enum": ["", "A_LOUER", "A_VENDRE"],
+          "description": "Real-estate transaction mode (A_LOUER or A_VENDRE) when category is IMMOBILIER."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location when category is IMMOBILIER, RESIDENCE, or HOTEL."
+        },
+        "hasPassage": {
+          "type": "boolean",
+          "description": "Whether Passage formula is enabled for RESIDENCE or HOTEL."
+        },
+        "passagePrice": {
+          "type": "string",
+          "description": "Price for Passage formula when hasPassage is true."
+        },
+        "hasJournee": {
+          "type": "boolean",
+          "description": "Whether Nue nuit / Journée formula is enabled for RESIDENCE or HOTEL."
+        },
+        "journeePrice": {
+          "type": "string",
+          "description": "Price for Nue nuit / Journée formula when hasJournee is true."
+        },
+        "servicesInfo": {
+          "type": "string",
+          "description": "Offered services details when category is HOTEL."
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Owner Relation MG phone number used for Call and optional WhatsApp."
+        },
+        "showWhatsapp": {
+          "type": "boolean",
+          "description": "Whether the paid WhatsApp option (+190 F CFA) is enabled."
+        },
+        "totalFee": {
+          "type": "integer",
+          "description": "Total publication fee in F CFA (150 or 340)."
+        },
+        "photoDataList": {
+          "type": "array",
+          "description": "Up to 2 compressed images (3 for IMMOBILIER, RESIDENCE, HOTEL, and RESTAURANT)."
+        },
+        "associatedPartnerId": {
+          "type": "string",
+          "description": "Optional registered partner ID associated with this publication."
+        },
+        "associatedPartnerName": {
+          "type": "string",
+          "description": "Optional registered partner display name."
+        },
+        "associatedPartnerLogo": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 logo of the associated partner."
+        },
+        "locationLink": {
+          "type": "string",
+          "description": "Optional Google Maps or location URL."
+        },
+        "socialLink": {
+          "type": "string",
+          "description": "Optional website or social network URL."
+        },
+        "publishedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when accepted and brought online."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Exact expiration date-time (1 calendar month after publishedAt)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when published."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "ownerName",
+        "visibility",
+        "moderationStatus",
+        "rejectionReason",
+        "rejectionMessage",
+        "validatedBy",
+        "category",
+        "title",
+        "description",
+        "priceText",
+        "propertyType",
+        "transactionType",
+        "location",
+        "contactPhone",
+        "showWhatsapp",
+        "totalFee",
+        "photoDataList",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrator role registry marker keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "PartnershipFormConfig": {
+      "title": "PartnershipFormConfig",
+      "description": "Admin-configurable dynamic form fields schema per partner activity type.",
+      "type": "object",
+      "properties": {
+        "activityType": {
+          "type": "string",
+          "enum": ["ENTREPRISE", "AGENCE_IMMOBILIERE", "AGENCE_AUTOMOBILE", "AUTRE"]
+        },
+        "fields": { "type": "array" },
+        "spaceActivationFeeCfa": { "type": "integer" },
+        "publicationFeeCfa": { "type": "integer" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityType", "fields", "spaceActivationFeeCfa", "publicationFeeCfa", "updatedByUid", "updatedAt"]
+    },
+    "PartnershipRequest": {
+      "title": "PartnershipRequest",
+      "description": "Submitted partnership application tracked by Admin.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "activityType": {
+          "type": "string",
+          "enum": ["ENTREPRISE", "AGENCE_IMMOBILIERE", "AGENCE_AUTOMOBILE", "AUTRE"]
+        },
+        "companyName": { "type": "string" },
+        "managerName": { "type": "string" },
+        "city": { "type": "string" },
+        "phone": { "type": "string" },
+        "spaceRequested": { "type": "boolean" },
+        "activationFeeCfa": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["EN_ATTENTE", "ACCEPTEE", "REFUSEE"]
+        },
+        "adminNote": { "type": "string" },
+        "rejectionReason": { "type": "string" },
+        "rejectionMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "activityType",
+        "companyName",
+        "managerName",
+        "city",
+        "phone",
+        "spaceRequested",
+        "activationFeeCfa",
+        "status",
+        "adminNote",
+        "rejectionReason",
+        "rejectionMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerPrivateProfile": {
+      "title": "PartnerPrivateProfile",
+      "description": "Private administrative coordinates and non-public applicant fields restricted to owner and admin.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "activityType": { "type": "string" },
+        "companyName": { "type": "string" },
+        "managerName": { "type": "string" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "phone": { "type": "string" },
+        "gmail": { "type": "string" },
+        "allowPublicGmail": { "type": "boolean" },
+        "privateExtraFields": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "activityType",
+        "companyName",
+        "managerName",
+        "address",
+        "city",
+        "phone",
+        "gmail",
+        "allowPublicGmail",
+        "privateExtraFields",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerPublicProfile": {
+      "title": "PartnerPublicProfile",
+      "description": "Publicly authorized partner presentation card visible to visitors only when approved and active.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "activityType": {
+          "type": "string",
+          "enum": ["ENTREPRISE", "AGENCE_IMMOBILIERE", "AGENCE_AUTOMOBILE", "AUTRE"]
+        },
+        "companyName": { "type": "string" },
+        "activityLabel": { "type": "string" },
+        "city": { "type": "string" },
+        "publicDescription": { "type": "string" },
+        "offeredServices": { "type": "string" },
+        "offeredProducts": { "type": "string" },
+        "publicPhone": { "type": "string" },
+        "publicGmail": { "type": "string" },
+        "allowPublicGmail": { "type": "boolean" },
+        "website": { "type": "string" },
+        "otherContacts": { "type": "string" },
+        "logoBase64": { "type": "string" },
+        "publicExtraFields": { "type": "object" },
+        "publicActive": { "type": "boolean" },
+        "spaceEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "activityType",
+        "companyName",
+        "activityLabel",
+        "city",
+        "publicDescription",
+        "offeredServices",
+        "offeredProducts",
+        "publicPhone",
+        "publicGmail",
+        "allowPublicGmail",
+        "website",
+        "otherContacts",
+        "logoBase64",
+        "publicExtraFields",
+        "publicActive",
+        "spaceEnabled",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerSpace": {
+      "title": "PartnerSpace",
+      "description": "Partner personal publishing space subscription and activation status.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "activityType": { "type": "string" },
+        "companyName": { "type": "string" },
+        "spaceEnabled": { "type": "boolean" },
+        "activationFeeCfa": { "type": "integer" },
+        "activationPaymentStatus": {
+          "type": "string",
+          "enum": ["AUCUN", "EN_ATTENTE_WAVE", "CONFIRME", "REJETE"]
+        },
+        "activationPaymentId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "activityType",
+        "companyName",
+        "spaceEnabled",
+        "activationFeeCfa",
+        "activationPaymentStatus",
+        "activationPaymentId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerPublication": {
+      "title": "PartnerPublication",
+      "description": "Publication created by a partner inside Mon espace (150 F CFA per post, public only after Wave confirmation).",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "companyName": { "type": "string" },
+        "activityType": { "type": "string" },
+        "categoryTag": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "hasPrice": { "type": "boolean" },
+        "priceText": { "type": "string" },
+        "city": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "showWhatsapp": { "type": "boolean" },
+        "photoDataList": { "type": "array" },
+        "associatedPartnerId": {
+          "type": "string",
+          "description": "Optional registered partner ID associated with this publication."
+        },
+        "associatedPartnerName": {
+          "type": "string",
+          "description": "Optional registered partner display name."
+        },
+        "associatedPartnerLogo": {
+          "type": "string",
+          "description": "Optional compressed JPEG base64 logo of the associated partner."
+        },
+        "locationLink": {
+          "type": "string",
+          "description": "Optional Google Maps or location URL."
+        },
+        "socialLink": {
+          "type": "string",
+          "description": "Optional website or social network URL."
+        },
+        "extraDetails": { "type": "object" },
+        "visibility": {
+          "type": "string",
+          "enum": ["pending_payment", "pending_validation", "public", "rejected"]
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_PAIEMENT", "EN_ATTENTE_VALIDATION", "ACCEPTEE", "REFUSEE"]
+        },
+        "rejectionReason": { "type": "string" },
+        "rejectionMessage": { "type": "string" },
+        "validatedBy": { "type": "string" },
+        "hiddenByAdmin": { "type": "boolean" },
+        "feeCfa": { "type": "integer" },
+        "paymentId": { "type": "string" },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_WAVE", "CONFIRME", "REJETE"]
+        },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "companyName",
+        "activityType",
+        "categoryTag",
+        "title",
+        "description",
+        "hasPrice",
+        "priceText",
+        "city",
+        "contactPhone",
+        "photoDataList",
+        "extraDetails",
+        "visibility",
+        "moderationStatus",
+        "rejectionReason",
+        "rejectionMessage",
+        "validatedBy",
+        "hiddenByAdmin",
+        "feeCfa",
+        "paymentId",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnershipPayment": {
+      "title": "PartnershipPayment",
+      "description": "Immutable payment audit ledger for partner onboarding (290 F CFA simple / 1290 F CFA with Mon espace) and partner publications (150 F CFA).",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "companyName": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["MISE_EN_LIGNE_PARTENAIRE", "ACTIVATION_ESPACE", "PUBLICATION_PARTENAIRE"]
+        },
+        "publicationId": { "type": "string" },
+        "amountCfa": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_WAVE", "CONFIRME", "REJETE"]
+        },
+        "waveReference": { "type": "string" },
+        "confirmedBy": { "type": "string" },
+        "rejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "companyName",
+        "type",
+        "publicationId",
+        "amountCfa",
+        "status",
+        "waveReference",
+        "confirmedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerWallet": {
+      "title": "PartnerWallet",
+      "description": "Dedicated wallet for each registered partner, automatically credited +150 F CFA for each associated publication validated and published online.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "companyName": { "type": "string" },
+        "balanceCfa": { "type": "integer" },
+        "totalEarnedCfa": { "type": "integer" },
+        "creditedPublicationsCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "ownerUid",
+        "companyName",
+        "balanceCfa",
+        "totalEarnedCfa",
+        "creditedPublicationsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnerWalletTransaction": {
+      "title": "PartnerWalletTransaction",
+      "description": "Immutable idempotent ledger entry recording +150 F CFA partner rewards and wallet publication payment debits.",
+      "type": "object",
+      "properties": {
+        "partnerId": { "type": "string" },
+        "partnerOwnerUid": { "type": "string" },
+        "transactionType": {
+          "type": "string",
+          "enum": ["CREDIT", "DEBIT"]
+        },
+        "amountCfa": { "type": "integer" },
+        "sourceType": {
+          "type": "string",
+          "enum": ["PROVIDER", "BOUTIQUE", "PARTNER_PUBLICATION", "PARTNERSHIP_ONBOARDING", "PROFESSIONAL_STUDY"]
+        },
+        "sourcePublicationId": { "type": "string" },
+        "sourceTitle": { "type": "string" },
+        "creditedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "partnerId",
+        "partnerOwnerUid",
+        "amountCfa",
+        "sourceType",
+        "sourcePublicationId",
+        "sourceTitle",
+        "creditedByUid",
+        "createdAt"
+      ]
+    },
+    "AppUpdateConfig": {
+      "title": "AppUpdateConfig",
+      "description": "Developer-published Android APK release metadata stored at /app_config/android_update. APK binaries are hosted on Cloud Storage.",
+      "type": "object",
+      "properties": {
+        "latestVersionCode": { "type": "integer", "description": "Published Android versionCode." },
+        "latestVersionName": { "type": "string", "description": "Human-readable versionName." },
+        "apkDownloadUrl": { "type": "string", "description": "Permanent Cloud Storage HTTPS download URL for the APK." },
+        "releaseNotes": { "type": "string", "description": "Optional summary of improvements." },
+        "mandatory": { "type": "boolean", "description": "Whether update prompt is strongly recommended." },
+        "apkStorageMode": { "type": "string", "enum": ["", "DIRECT_URL", "FIREBASE_STORAGE"], "description": "Storage mode for the published APK." },
+        "apkStoragePath": { "type": "string", "description": "Firebase/Cloud Storage object path under app_releases/." },
+        "apkReleaseId": { "type": "string", "description": "Unique release ID." },
+        "apkFileName": { "type": "string", "description": "Original standalone .apk filename." },
+        "apkFileSizeBytes": { "type": "integer", "description": "Exact APK byte size." },
+        "apkSha256": { "type": "string", "description": "Hex SHA-256 checksum of the standalone .apk." },
+        "updatedByUid": { "type": "string", "description": "Admin UID who published the update." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of publication." }
+      },
+      "required": [
+        "latestVersionCode",
+        "latestVersionName",
+        "apkDownloadUrl",
+        "updatedByUid",
+        "updatedAt"
+      ]
+    },
+    "ProfessionalStudy": {
+      "title": "ProfessionalStudy",
+      "description": "Professional and academic profile with CV attachment published for 290 F CFA and moderated by admin.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "visibility": {
+          "type": "string",
+          "enum": ["pending_validation", "public", "rejected"]
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_VALIDATION", "ACCEPTEE", "REFUSEE"]
+        },
+        "rejectionReason": { "type": "string" },
+        "rejectionMessage": { "type": "string" },
+        "validatedBy": { "type": "string" },
+        "walletDebitTxId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "city": { "type": "string" },
+        "phoneWhatsapp": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "showWhatsapp": { "type": "boolean" },
+        "studyField": { "type": "string" },
+        "institution": { "type": "string" },
+        "educationLevel": { "type": "string" },
+        "specialty": { "type": "string" },
+        "skills": { "type": "string" },
+        "experiences": { "type": "string" },
+        "description": { "type": "string" },
+        "photoBase64": { "type": "string" },
+        "cvFileName": { "type": "string" },
+        "cvMimeType": { "type": "string" },
+        "cvDataBase64": { "type": "string" },
+        "feeCfa": { "type": "integer" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerUid",
+        "visibility",
+        "moderationStatus",
+        "rejectionReason",
+        "rejectionMessage",
+        "validatedBy",
+        "fullName",
+        "city",
+        "phoneWhatsapp",
+        "studyField",
+        "institution",
+        "educationLevel",
+        "specialty",
+        "skills",
+        "experiences",
+        "description",
+        "photoBase64",
+        "cvFileName",
+        "cvMimeType",
+        "cvDataBase64",
+        "feeCfa",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartnershipQuota": {
+      "title": "PartnershipQuota",
+      "description": "Server-enforced per-user partnership creation counter limiting each user to a maximum of 2 created partnerships across sessions.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of the partner creator." },
+        "createdCount": { "type": "integer", "description": "Cumulative count of created partnerships (1 to 2)." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest increment." }
+      },
+      "required": ["ownerUid", "createdCount", "updatedAt"]
+    },
+    "WorkerSelfRegistration": {
+      "title": "WorkerSelfRegistration",
+      "description": "Server-enforced per-user self-listing lock ensuring each user can publish their own personal information online only once.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "providerId": { "type": "string", "description": "ID of the user's sole SELF ServiceProvider document." },
+        "status": {
+          "type": "string",
+          "enum": ["EN_ATTENTE_VALIDATION", "ACCEPTEE", "REFUSEE"]
+        },
+        "isOnlineConfirmed": { "type": "boolean", "description": "True once the user's personal profile has effectively gone online." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "providerId", "status", "isOnlineConfirmed", "createdAt", "updatedAt"]
+    },
+    "HiddenConversation": {
+      "title": "HiddenConversation",
+      "description": "Per-user marker storing hidden conversation visibility fingerprint so conversations reappear automatically on new messages.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string" },
+        "fingerprint": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversationId", "fingerprint", "updatedAt"]
+    },
+    "AppMenuImageSlot": {
+      "title": "AppMenuImageSlot",
+      "description": "Admin-managed Home menu visual banner override per slot (cover_1..3, providers_banner, special_offer, professional_study), readable by all signed-in users across devices.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "enum": ["cover_1", "cover_2", "cover_3", "providers_banner", "special_offer", "professional_study"]
+        },
+        "imageBase64": { "type": "string", "description": "Compressed JPEG base64 payload (<= 350000 chars)." },
+        "updatedByUid": { "type": "string", "description": "Admin Firebase Auth UID." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update." }
+      },
+      "required": ["slotId", "imageBase64", "updatedByUid", "updatedAt"]
+    },
+    "UserDirectoryEntry": {
+      "title": "UserDirectoryEntry",
+      "description": "Lightweight non-sensitive user summary synced on sign-in and profile save so Admin can select recipients for Assistant FILANT225.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "nom": { "type": "string" },
+        "ville": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "email": { "type": "string" },
+        "hasFcmToken": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "nom", "ville", "whatsapp", "email", "hasFcmToken", "updatedAt"]
+    },
+    "AssistantAdminMessage": {
+      "title": "AssistantAdminMessage",
+      "description": "Admin-dispatched message or important announcement delivered directly inside Assistant FILANT225 for targeted users.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "targetType": {
+          "type": "string",
+          "enum": ["SINGLE", "MULTI", "ALL"]
+        },
+        "recipientUids": { "type": "array" },
+        "recipientLabels": { "type": "array" },
+        "messageKind": {
+          "type": "string",
+          "enum": ["MESSAGE", "ANNONCE_IMPORTANTE"]
+        },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "messageId",
+        "senderUid",
+        "senderName",
+        "targetType",
+        "recipientUids",
+        "recipientLabels",
+        "messageKind",
+        "title",
+        "body",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantThread": {
+      "title": "AssistantThread",
+      "description": "Individual real-time Assistant FILANT225 conversation thread between a user and the Administrator.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userVille": { "type": "string" },
+        "userWhatsapp": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageKind": { "type": "string", "enum": ["MESSAGE", "ANNONCE_IMPORTANTE"] },
+        "lastMessageTitle": { "type": "string" },
+        "lastSenderUid": { "type": "string" },
+        "lastSenderRole": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "lastSenderName": { "type": "string" },
+        "unreadCountForUser": { "type": "integer" },
+        "unreadCountForAdmin": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "userName",
+        "userVille",
+        "userWhatsapp",
+        "userEmail",
+        "lastMessageText",
+        "lastMessageKind",
+        "lastMessageTitle",
+        "lastSenderUid",
+        "lastSenderRole",
+        "lastSenderName",
+        "unreadCountForUser",
+        "unreadCountForAdmin",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AssistantMessage": {
+      "title": "AssistantMessage",
+      "description": "Individual chronological message between User and Administrator inside /assistant_threads/{userId}/messages.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string" },
+        "threadUserId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["USER", "ADMIN"] },
+        "senderName": { "type": "string" },
+        "messageKind": { "type": "string", "enum": ["MESSAGE", "ANNONCE_IMPORTANTE"] },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "boostRequestId": { "type": "string" },
+        "boostStatus": {
+          "type": "string",
+          "enum": ["", "EN_ATTENTE_ADMIN", "EN_COURS", "TERMINE", "PAIEMENT_REJETE"]
+        },
+        "boostPlatform": { "type": "string" },
+        "boostedPublicationUrl": { "type": "string" },
+        "paymentId": { "type": "string" },
+        "paymentDossierType": {
+          "type": "string",
+          "enum": ["", "MISE_EN_LIGNE_PARTENAIRE", "ACTIVATION_ESPACE", "PUBLICATION_PARTENAIRE", "PUBLICATION_BOOST"]
+        },
+        "paymentPartnerId": { "type": "string" },
+        "paymentTargetId": { "type": "string" },
+        "paymentAmountCfa": { "type": "integer" },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["", "EN_ATTENTE_WAVE", "CONFIRME", "REJETE"]
+        },
+        "paymentRejectionReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "messageId",
+        "threadUserId",
+        "senderUid",
+        "senderRole",
+        "senderName",
+        "messageKind",
+        "title",
+        "body",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profile."
+    },
+    "/users/{userId}/hidden_conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/HiddenConversation" },
+      "description": "User-scoped hidden conversation fingerprints."
+    },
+    "/phone_bindings/{phoneId}": {
+      "schema": { "$ref": "#/entities/PhoneBinding" },
+      "description": "Immutable uniqueness mapping from normalized phone number to owner UID and email hash."
+    },
+    "/email_bindings/{emailHash}": {
+      "schema": { "$ref": "#/entities/EmailBinding" },
+      "description": "Immutable uniqueness mapping from hashed Gmail address to owner UID."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "#/entities/ServiceProvider" },
+      "description": "Public directory of published workers and service providers."
+    },
+    "/boutique_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/BoutiqueListing" },
+      "description": "Public announcements published in Boutique de Publication."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-to-1 conversations keyed by participant UIDs."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Chronological messages belonging to a conversation."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry documents keyed by UID."
+    },
+    "/partnership_form_configs/{activityType}": {
+      "schema": { "$ref": "#/entities/PartnershipFormConfig" },
+      "description": "Admin-managed adaptive form fields configuration per activity type."
+    },
+    "/partnership_requests/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnershipRequest" },
+      "description": "Partnership requests submitted by applicants, readable by owner and admin."
+    },
+    "/partnership_quotas/{uid}": {
+      "schema": { "$ref": "#/entities/PartnershipQuota" },
+      "description": "Cumulative per-user partnership creation quota counter (maximum 2 creations)."
+    },
+    "/partner_private/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnerPrivateProfile" },
+      "description": "Private applicant coordinates strictly isolated from public visitors."
+    },
+    "/partner_public/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnerPublicProfile" },
+      "description": "Publicly visible partner presentation profiles."
+    },
+    "/partner_spaces/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnerSpace" },
+      "description": "Partner Mon espace activation configuration and payment tracking."
+    },
+    "/partner_publications/{publicationId}": {
+      "schema": { "$ref": "#/entities/PartnerPublication" },
+      "description": "Partner space publications (150 F CFA), publicly visible only after payment confirmation."
+    },
+    "/partnership_payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/PartnershipPayment" },
+      "description": "Audit log of partnership onboarding, space activations and publication payments."
+    },
+    "/partner_wallets/{partnerId}": {
+      "schema": { "$ref": "#/entities/PartnerWallet" },
+      "description": "Dedicated wallet per partner credited +150 F CFA per validated associated publication."
+    },
+    "/partner_wallet_transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PartnerWalletTransaction" },
+      "description": "Immutable idempotent ledger of +150 F CFA partner wallet credits."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppUpdateConfig" },
+      "description": "Developer-managed Android update release metadata document (android_update)."
+    },
+    "/professional_studies/{studyId}": {
+      "schema": { "$ref": "#/entities/ProfessionalStudy" },
+      "description": "Validated and pending professional/academic profiles with downloadable CV."
+    },
+    "/worker_self_registrations/{uid}": {
+      "schema": { "$ref": "#/entities/WorkerSelfRegistration" },
+      "description": "Per-user 1-time lock for self personal information listing (ME METTRE EN LIGNE)."
+    },
+    "/app_menu_images/{slotId}": {
+      "schema": { "$ref": "#/entities/AppMenuImageSlot" },
+      "description": "Admin-managed Home menu banner images synced across all users."
+    },
+    "/user_directory/{userId}": {
+      "schema": { "$ref": "#/entities/UserDirectoryEntry" },
+      "description": "Non-sensitive user directory readable by Admin to address Assistant FILANT225 messages."
+    },
+    "/assistant_admin_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AssistantAdminMessage" },
+      "description": "Targeted messages and important announcements sent by Admin into Assistant FILANT225."
+    },
+    "/assistant_threads/{userId}": {
+      "schema": { "$ref": "#/entities/AssistantThread" },
+      "description": "Individual per-user real-time conversation thread with Administrator."
+    },
+    "/assistant_threads/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/AssistantMessage" },
+      "description": "Chronological messages exchanged between the user and Administrator inside Assistant FILANT225."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Relation MG",
+  "description": "Application FILANT225 × RELATION MG pour soumettre votre activité professionnelle et accéder au tarif préférentiel de mise en ligne de 290 F CFA via Wave.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

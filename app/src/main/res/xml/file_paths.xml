@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path
+        name="camera_captures"
+        path="camera/" />
+    <cache-path
+        name="apk_updates"
+        path="updates/" />
+    <cache-path
+        name="cv_downloads"
+        path="cv_downloads/" />
+    <cache-path
+        name="whatsapp_shares"
+        path="whatsapp_shares/" />
+    <cache-path
+        name="boost_videos"
+        path="boost_videos/" />
+</paths>
